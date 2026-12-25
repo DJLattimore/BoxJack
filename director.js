@@ -23,7 +23,7 @@ function flip(){
  const b=$('.case[data-current=true]')
  if(!b)return
  b.classList.toggle('reverse',swapped)
- $('#flip').innerHTML=pict('flip')+(swapped?'Front':'Flip box')
+ $('#flip').textContent=swapped?'Front ↶':'Flip ↻'
  if(swapped)booth.speak(liveGames[selected],3,1,true)
 }
 function resetFlip(){
@@ -35,7 +35,7 @@ async function unbox(g){
  const box=$('.case[data-current=true]')
  if(!box||matchMedia('(prefers-reduced-motion: reduce)').matches)return
  const tray=document.createElement('div')
- tray.className='unboxing';tray.style.setProperty('--cover',games[g][2]);tray.style.setProperty('--hot',jacketInk[liveGames.indexOf(g)][2])
+ tray.className='unboxing';tray.style.setProperty('--cover',games[g][2])
  tray.innerHTML='<div class="tray">'+art(g)+box.querySelector('.lid').outerHTML+'</div>'
  document.body.append(tray);booth.music(liveGames.indexOf(g));pop(1.25)
  await new Promise(ok=>setTimeout(ok,1300))
@@ -111,8 +111,8 @@ setInterval(()=>{
  if(cmd){padTime=performance.now();act(cmd)}
 },100)
 document.addEventListener('keydown',e=>{
- if(!$('dialog')&&$('.collection')&&!e.repeat&&!busy&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
-  if(e.key==='Enter'&&e.target===document.body)act(liveGames[selected])
+ if(!$('dialog')&&$('.collection')&&!e.repeat&&e.target===document.body){
+  if(e.key==='Enter')act(liveGames[selected])
   if(e.key.toLowerCase()==='f')flip()
   if(e.key.toLowerCase()==='t')act('tour')
  }
