@@ -12,35 +12,91 @@ const stars=['Boo','Scout','Honk','Judge Biscuit','Mint','Dr. Cortex','Inky','Cl
 const titles=['Who Said<br>That?','The<br>Alibi','Pitch<br>Please','Defend<br>That!','Secret<br>Sponsor','Questionable<br>Expert','Drawn<br>Together','The Fine<br>Print','The Missing<br>Scene','The Worst<br>Timeline']
 let selected=0
 const num=i=>String(i+1).padStart(2,'0')
+const shelfOnline=()=>!!firebaseConfig.databaseURL
+const makeGameBox=(g,i)=>`<button aria-label="Select ${games[g][0]}" data-cmd="select${i}" style="--cover:${games[g][2]};--edge:${jacketInk[i][0]};--hot:${jacketInk[i][2]}" class="case">
+ <div class="lid" data-ink="${i}">${jacketScene(i)}
+ <div class="imprint"><b>✦ BOXJACK</b><span>№ ${num(i)}</span></div>
+ <div class="letter">${titles[i].split('<br>').map(word=>'<span>'+word+'</span>').join('')}</div>
+ ${art(g)}<div class="edition"><span>★</span>${stars[i]}<span>★</span></div></div>
+ <div class="spine"><span>${games[g][0]}</span><b>${num(i)}</b></div><div class="topside"></div>
+ <div class="boxback"><small>★ &nbsp; ${games[g][0]} &nbsp; ★</small>${art(g)}<p>${games[g][3]}</p><div class="mini">${esc(bank[g][0])}</div></div>
+ <div class="leftside"></div><div class="underside"></div></button>`
 function showcase(i){
  resetFlip();selected=(i+10)%10
- const g=liveGames[selected], [title,desc,c]=games[g]
+ const g=liveGames[selected],[title,desc,c]=games[g]
  document.body.style.setProperty('--glow',c);theme(g)
+ const focus=document.activeElement
  document.querySelectorAll('.case').forEach((b,k)=>{
   const d=(k-selected+15)%10-5
-  b.style.setProperty('--d',d);b.style.setProperty('--a',Math.abs(d))
+  const out=Math.abs(d)>2,turn=d<0?-1:d>0?1:0
+  if(Math.abs(+b.dataset.slot-d)>4||Math.abs(+b.dataset.slot)>2&&!out)b.getAnimations().forEach(a=>a.cancel())
+  b.dataset.slot=d;b.style.setProperty('--d',d);b.style.setProperty('--a',Math.abs(d));b.style.setProperty('--side',turn)
   b.style.zIndex=10-Math.abs(d);b.dataset.current=d===0;b.tabIndex=d===0?0:-1
-  b.style.visibility=Math.abs(d)>3?'hidden':'visible'
+  b.setAttribute('aria-label',d===0?'Flip '+title:'Select '+games[liveGames[k]][0]);b.setAttribute('aria-hidden',out?'true':'false')
+  b.style.pointerEvents=out?'none':'auto'
  })
- $('#caption').innerHTML=`<small>GAME ${num(selected)} / 10 &nbsp; • &nbsp; 3–8 PLAYERS</small><p>${desc}</p><div>${btn('preview-'+g,'How to play')}<button id="flip" data-cmd="flip">Flip ↻</button>${btn('tour','Tour')}${!data?btn('table','Pass & play'):''}${btn(g,data?'Play →':'Host online →')}</div>`
+ const start=shelfOnline()&&!data?'Host online':data?'Play game':'Pass & play'
+ const cmd=data||shelfOnline()?g:'table'
+ const set=$('#caption')
+ set.innerHTML=`<div class="gameInfo" aria-live="polite"><div class="gameMeta"><span>${pict('people')} 3–8 players</span><b></b>${jacketInk[selected][3]}</div>
+ <h1>${title}</h1><p>${desc}</p></div>
+ <div class="actions"><div class="launch">${!data&&shelfOnline()?'<button data-cmd="table" class="tableBtn">Pass & play</button>':''}<button class="launchBtn" data-cmd="${cmd}">${pict('play')}${start}</button></div>
+ <div class="sublinks"><button data-cmd="preview-${g}">${pict('help')}How to play</button><button data-cmd="tour">${pict('tour')}Tour</button><button id="flip" data-cmd="flip">${pict('flip')}Flip box</button></div></div>`
  document.querySelectorAll('.tab').forEach((t,k)=>t.setAttribute('aria-pressed',k===selected))
+ $('#serial').textContent=num(selected)+' / 10'
+ if(focus?.classList.contains('case'))$('.case[data-current=true]').focus({preventScroll:true})
+ else if(focus?.classList.contains('tab'))$('.tab[aria-pressed=true]').focus({preventScroll:true})
+ else if(focus?.classList.contains('launchBtn'))$('.launchBtn').focus({preventScroll:true})
 }
 function menu(){
  document.body.dataset.phase='menu';delete document.body.dataset.game;world('room');booth.music(10)
- main.innerHTML=`<nav><strong>✦ BOX<span>JACK</span></strong><div>${data?btn('close',couch?'Leave table':'Close room'):'<a href="join.html">Join on phone ↗</a>'}${btn('locker','Trophies')}${btn('mix','Mix')}${btn('sound',localStorage.quiet==='1'?'Sound off':'Sound on')}${btn('full','⛶')}</div></nav>
- ${roomProps()}<div class="collection"><small>${data?(couch?'PASS & PLAY':'ROOM '+code):'PARTY COLLECTION'} &nbsp; / &nbsp; VOL. 01</small>
- <div class="display">${liveGames.map((g,i)=>`<button aria-label="Select ${games[g][0]}" data-cmd="select${i}" style="--cover:${games[g][2]}" class="case"><div class="lid"><div class="imprint">✦ BOXJACK <span>№ ${num(i)}</span></div><div class="letter">${titles[i]}</div>${art(g)}<div class="edition">★ &nbsp; ${stars[i]} &nbsp; ★</div></div><div class="spine">${games[g][0]}</div><div class="topside"></div><div class="boxback"><small>${games[g][0]} · 3–8</small>${art(g)}<p>${games[g][3]}</p><div class="mini">${esc(bank[g][0])}</div></div><div class="leftside"></div><div class="underside"></div></button>`).join('')}
- <div class="ledge"></div>${btn('prev','‹')}${btn('after','›')}</div>
- <div class="tabs">${liveGames.map((g,i)=>`<button class="tab" title="${games[g][0]}" aria-label="${games[g][0]}" data-cmd="select${i}" style="--cover:${games[g][2]}">${num(i)}</button>`).join('')}</div>
- <div id="caption"></div>${btn('random','⤨   Surprise me')}</div>`
+ const quiet=localStorage.quiet==='1'
+ const link=data?toolKey('close','close',couch?'Leave table':'Close '+code,true):shelfOnline()?'<a class="key wide joinBtn" href="join.html" title="Join a room" aria-label="Join a room">'+pict('join')+'<span>Join room</span></a>':''
+ main.innerHTML=`<div class="skybox">${skyline()}</div>
+ <nav class="shelfNav"><div class="navCluster">${toolKey('library','grid','All games',true)}${toolKey('locker','locker','Trophies')}</div>${shelfLogo()}<div class="navCluster">${link}${toolKey('sound',quiet?'mute':'sound',quiet?'Unmute':'Mute')}${toolKey('mix','mix','Sound booth')}${toolKey('full','full','Fullscreen')}</div></nav>
+ <div class="collection">
+ <div class="display"><div class="plinth"></div><div class="glitter" aria-hidden="true">${paintN(8,n=>'<span style="--i:'+n+'">✦</span>')}</div>${liveGames.map(makeGameBox).join('')}
+ <button data-cmd="prev" aria-label="Previous game">${pict('prev')}</button><button data-cmd="after" aria-label="Next game">${pict('after')}</button></div>
+ <div class="shelfEdge"><div class="ledge"></div><div class="indicator"><span id="serial"></span><div class="tabs">${liveGames.map((g,i)=>`<button class="tab" title="${games[g][0]}" aria-label="${games[g][0]}" data-cmd="select${i}" style="--cover:${games[g][2]}"><span></span></button>`).join('')}</div><button class="diceBtn" data-cmd="random" title="Surprise me" aria-label="Surprise me">${pict('random')}<span>Surprise me</span></button></div></div>
+ <div class="console"><div id="caption"></div></div>
+ </div>`
  showcase(selected)
- let start
- $('.display').onpointerdown=e=>start=e.clientX
- $('.display').onpointerup=e=>{if(Math.abs(e.clientX-start)>48){showcase(selected+Math.sign(start-e.clientX));start=null;main.addEventListener('click',ev=>ev.stopPropagation(),{capture:true,once:true})}}
+ let start=null,ignoreUntil=0
+ const display=$('.display')
+ display.onpointerdown=e=>{if(e.isPrimary&&e.button===0)start=[e.clientX,e.clientY]}
+ display.onpointercancel=()=>start=null
+ display.onpointerup=e=>{
+  if(!start||!e.isPrimary)return
+  const dx=e.clientX-start[0],dy=e.clientY-start[1];start=null
+  if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)&&!busy){
+   ignoreUntil=performance.now()+360;act(dx<0?'after':'prev')
+  }
+ }
+ display.addEventListener('click',e=>{if(performance.now()<ignoreUntil)e.stopPropagation()},{capture:true})
+}
+function allGames(){
+ const d=document.createElement('dialog')
+ d.className='picker';d.setAttribute('aria-label','All games')
+ d.innerHTML='<div class="pickTop"><h2>All games</h2>'+snackBar()+'<button aria-label="Close" class="pickerClose">'+pict('close')+'</button></div><div class="pickGrid">'+liveGames.map((g,i)=>'<button data-id="'+i+'" aria-pressed="'+(selected===i)+'" style="--pick:'+games[g][2]+'"><div>'+art(g)+(cabinet.unlocked.includes(g)?'<em title="Figure collected">★</em>':'')+'</div><span>'+games[g][0]+'</span><small>'+jacketInk[i][3]+'</small></button>').join('')+'</div>'
+ document.body.append(d)
+ d.querySelector('.pickerClose').onclick=()=>d.close()
+ d.onclick=e=>{const toy=e.target.closest('[data-toy]');if(toy){d.close();act(toy.dataset.toy);return}const b=e.target.closest('[data-id]');if(!b)return;d.close();pop();showcase(+b.dataset.id)}
+ d.onkeydown=e=>{
+  const b=e.target.closest('[data-id]')
+  if(!b)return
+  const cols=getComputedStyle(d.querySelector('.pickGrid')).gridTemplateColumns.split(' ').length
+  const k={ArrowRight:1,ArrowLeft:-1,ArrowDown:cols,ArrowUp:-cols}[e.key]
+  if(!k)return
+  e.preventDefault();d.querySelectorAll('[data-id]')[(+b.dataset.id+k+10)%10].focus()
+ }
+ d.onclose=()=>d.remove();d.showModal();d.querySelector('[aria-pressed=true]').focus()
 }
 window.addEventListener('keydown',e=>{
- if(!$('.collection')||$('dialog')||!['ArrowRight','ArrowLeft'].includes(e.key))return
- e.preventDefault();showcase(selected+(e.key==='ArrowRight'?1:-1));pop()
+ if(!$('.collection')||$('dialog')||e.altKey||e.metaKey||e.ctrlKey||busy)return
+ if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();act(e.key==='ArrowRight'?'after':'prev')}
+ if(!e.repeat&&e.key.toLowerCase()==='g')allGames()
+ if(!e.repeat&&e.key.toLowerCase()==='r')act('random')
+ if(!e.repeat&&/^[0-9]$/.test(e.key))act('select'+((+e.key+9)%10))
 })
 const costumes={
  who:'<path fill="white" d="M11 16Q12-2 27 4q15-4 17 12L37 13l-6 5-6-5-6 4Z"/>',
