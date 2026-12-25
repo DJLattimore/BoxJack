@@ -1,6 +1,13 @@
-// Paste your Firebase web app config here, including databaseURL.
+// BOXJACK web app. SDK loading and initialization are handled by connect().
 const firebaseConfig = {
- apiKey: "", authDomain: "", projectId: "", databaseURL: "", appId: ""
+  apiKey: "AIzaSyAAh8ISJ03D0a5EyZCe_dPzRKo9a3nYivU",
+  authDomain: "boxjack-746ac.firebaseapp.com",
+  databaseURL: "https://boxjack-746ac-default-rtdb.firebaseio.com",
+  projectId: "boxjack-746ac",
+  storageBucket: "boxjack-746ac.firebasestorage.app",
+  messagingSenderId: "188191331822",
+  appId: "1:188191331822:web:1cd07f9c860c1069d12aff",
+  measurementId: "G-QGZ3V2NRTJ"
 }
 let db,uid,room,offset=0,connected=false,connecting
 const clock=()=>Date.now()+offset

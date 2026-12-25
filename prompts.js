@@ -9,3 +9,63 @@ function shuffle(items){
  for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
  return a
 }
+
+bank.who.push(
+ "What would get you kicked out of a haunted house?",
+ "What’s the worst thing to hear through the hotel wall?",
+ "Your dog learned one sentence. What does it keep saying?",
+ "What’s the real reason dinosaurs went extinct?",
+ "What would you put on a billboard outside your ex’s house?",
+ "What’s a terrible excuse for returning a wedding dress?",
+ "What’s a weird thing to whisper to a bowling ball?",
+ "What would the world’s laziest superhero be called?",
+ "What did the raccoon buy with your credit card?",
+ "What would make a dentist drop everything and run?",
+ "Your phone starts narrating your life. What’s its opening line?",
+ "What’s the first thing you’d ban on a group trip?",
+ "What would be a terrible thing to find inside a piñata?",
+ "You get to rename the sun. What’s the new name?",
+ "What would you leave in a time capsule to confuse historians?",
+ "What’s the worst sound for a doorbell to make?",
+ "What’s the most suspicious item to buy in bulk?",
+ "What does your evil twin do for a living?",
+ "What’s the weirdest thing a waiter could bring instead of bread?",
+ "What should a driving instructor never say?",
+ "What would convince you to fight a goose?",
+ "What did the school mascot do to get fired?",
+ "What’s a horrible name for a cruise ship?",
+ "Your search history is now a movie. Give it a title.",
+ "What’s the worst thing to hear during a magic trick?",
+ "Which two things should never share a vending machine?",
+ "What’s the weirdest thing to put on a trophy?",
+ "What’s your last request before being turned into a frog?",
+ "What message did you accidentally send to the whole school?",
+ "What’s an embarrassing thing to need a tutorial for?")
+bank.alibi.push(
+ "The entire town woke up with matching mustaches.",
+ "A baby goat drove the getaway car.",
+ "Every seat at the stadium was covered in pudding.",
+ "Somebody installed a waterslide in the courthouse.",
+ "A marching band followed the mayor home.",
+ "Seven thousand identical sandwiches arrived at the airport.",
+ "A very angry goose took over the morning news.",
+ "The city’s last parking spot was stolen.",
+ "Someone sold the school to a family of squirrels.",
+ "Someone filled a limousine with garlic bread.",
+ "A robot crashed the prom and won the crown.",
+ "Every pizza in town was delivered to the same tree.",
+ "Someone replaced the orchestra with squeaky toys.",
+ "The bank vault was found filled with tiny plastic ducks.",
+ "Someone painted racing stripes on the principal’s car.",
+ "A bowling alley mysteriously opened in the cafeteria.",
+ "The zoo’s entire gift shop was found inside a whale.",
+ "The airport baggage carousel is serving breakfast.")
+bank.pitch.push(...'Slipper Principal Hotdog Astronaut Sock Cactus Slime Dolphin Arcade Velvet Crocodile Mustache Backpack Tornado Flower Lava Crunchy Library Pillowcase Haunted Skateboard Clown Detective Squid Burrito Diamond Elastic Disco Pancakes Sombrero Helmet Toaster Scooter Glitter Sandwiches Mirror Bubblegum Lobster Hoodie Sockpuppet Opera Space Toffee Unicorn Turbo BananaPeel Funky Knight Trampoline Bluetooth Vacuum Spaghetti Penguin Sponge Pretzel Thunderstorm Carrot Sunglasses Crown String TrafficCone Waterproof Parrot Marsh Volcanoes Tinfoil Mushroom'.split(' ').filter(t=>!bank.pitch.includes(t)))
+const evidence=[
+ ['Where were you?','When did you get there?','Who saw you arrive?','What were you carrying?'],
+ ['Where did you meet?','How did you get there?','What did you eat?','Who paid the bill?'],
+ ['What was your destination?','Who was driving?','What was on the radio?','Why did you stop?'],
+ ['What were you celebrating?','What was the dress code?','Who brought the cake?','What went wrong?'],
+ ['Where did you hide?','Who suggested it?','What noise gave you away?','What did you leave behind?'],
+ questions
+]

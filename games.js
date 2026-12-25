@@ -27,7 +27,7 @@ function progress(r){
 }
 function score(r){
  let s=r.state,v=r.votes||{},counts={},bonus={}
- const add=(id,n)=>bonus[id]=(bonus[id]||0)+n
+ const add=(id,n)=>bonus[id]=(bonus[id]||0)+n*multiplier(s)
  if(s.game==='who'){
   s.authors=r.order||{}
   keys(r.order).forEach(i=>{
@@ -50,4 +50,24 @@ function score(r){
  }
  s.counts=counts;s.bonus=bonus;s.scores=s.scores||{}
  keys(bonus).forEach(id=>s.scores[id]=(s.scores[id]||0)+bonus[id])
+}
+
+const defaults={rounds:3, pace:'Classic', double:false, auto:false}
+const pace={Quick:[40,12],Classic:[60,20],Relaxed:[100,35]}
+function options(s){return {...defaults,...s.options}}
+function finale(s){return !!options(s).rounds && s.round===options(s).rounds}
+function multiplier(s){return finale(s)&&options(s).double?2:1}
+function explain(r){
+ const s=r.state
+ s.notes={}
+ for(const id of keys(s.active)){
+  if(s.game==='who'){
+   const hit=keys(r.votes).filter(i=>r.votes[i]?.[id]?.pick===r.order[i]).length
+   const index=r.mine?.[id]
+   const fooled=vals(r.votes?.[index]).filter(v=>v.pick!==id).length
+   s.notes[id]=hit+' correct · '+fooled+' fooled'
+  }else if(s.game==='pitch'){
+   s.notes[id]=s.products?.[id]?(s.counts[id]+' votes'+(s.bonus?.[id]>100*s.counts[id]*multiplier(s)?' · Top pitch!':'')):'No pitch submitted'
+  }else s.notes[id]=s.pair[id]?s.counts.yes+' believed you':s.bonus?.[id]?'Caught the suspects!':'Investigator'
+ }
 }
