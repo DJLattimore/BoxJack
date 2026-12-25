@@ -41,20 +41,21 @@ function show(s){
  state=s;let p=s.phase,g=s.game,me=players[uid],rev=s.rev
  theme(g)
  document.body.dataset.phase=p
- document.body.dataset.game=g
+ document.body.dataset.game=g;world(g);earn(s,code)
  const draftKey='draft:'+code+':'+uid
  const tag=rev+'-'+s.end
  if(p!=='answer')sessionStorage.removeItem(draftKey)
  const points=s.scores?.[uid]||0,place=1+keys(players).filter(k=>(s.scores?.[k]||0)>points).length
- main.innerHTML=`<nav>${person(me)} <strong>${s.scores?.[uid]||0} pts</strong></nav><small>${code} · ${p==='menu'?'Game selection':games[g][0]}</small>${s.round?' · '+roundText(s):''}${timerView(s)}<div id="task"></div>`
+ main.innerHTML=`<nav>${person(me)} <strong>${s.scores?.[uid]||0} pts</strong></nav><small>${code} · ${p==='menu'?'Game selection':games[g][0]}</small>${s.round?' · '+roundText(s):''}${timerView(s)}<div class="device">${sets[g][1]}</div><div id="task"></div>`
  timer(s.end)
  let task=$('#task')
  const wait=t=>task.innerHTML=panel(t)
  if(p==='lobby'||p==='menu'){
   wait(p==='lobby'?mascot(me.color)+'<h2>You’re in!</h2><span id="lobbyMode">'+options(s).pace+' · '+(options(s).rounds||'Unlimited')+' rounds</span>':'The host is picking a game.')
   task.innerHTML+='<details><summary>Lobby sketchpad · private</summary><canvas width="600" height="360"></canvas><button id="clear">Clear</button></details><p><a href="join.html">Switch room</a></p>'
-  sketch();return
+  task.insertAdjacentHTML('beforeend','<button id="bag">Trophy shelf</button>');$('#bag').onclick=collection;sketch();return
  }
+ if(p==='intro')return wait(art(g)+'<h2>'+games[g][0]+'</h2>')
  if(p==='rules')return wait(games[g][3])
  if(p==='winner'){confetti();return wait(mascot(me.color)+'<h2>'+(place===1?'You won!':'Place #'+place)+'</h2>'+points+' points')}
  if(p==='results'||p==='board')return wait(s.skipped?'Round skipped':'<small>Place #'+place+'</small><h2>+'+(s.bonus?.[uid]||0)+' pts</h2>'+esc(s.notes?.[uid]))
@@ -66,6 +67,7 @@ function show(s){
  wait('Checking your entry…')
  async function render(v){
   if(v.exists()&&v.val().rev===rev)return wait('<h2>✓ Locked in!</h2>Watch the big screen.')
+  if(packs[g])return controller(s,task,submit)
   if(!answer&&g==='who'){
    let mine=await room.child('mine/'+uid).once('value')
    if(state!==s)return

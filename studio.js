@@ -25,11 +25,12 @@ function art(g){
  return `<svg class="cast" aria-hidden="true" viewBox="0 -2 305 184" stroke="#1b1431" stroke-linecap="round" stroke-linejoin="round" stroke-width="6" fill="none"><g>${cast[g]}</g></svg>`
 }
 function mascot(i){
+ if(liveGames.includes(document.body.dataset.game))return crew(i,document.body.dataset.game)
  let mouths=['M20 34q8 10 16 0','M19 34h18q-8 14-18 0Z','M24 36h9','M22 36q6-6 12 0']
  let tops=['M11 17 9 4 22 13M34 13 47 4 45 17','M27 16V4m-3 1h6','M19 14 15 6l12 4 8-7 1 12','M8 24Q-2 10 16 15m25 0q17-5 7 10']
- return `<svg class="buddy" viewBox="0 0 56 56" stroke="#19142e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="${colors[i]}"><path d="M6 34Q5 11 28 11t22 23q0 16-22 16T6 34Z"/><path d="${tops[i%4]}"/><path stroke-width="5" d="${i%3===1?'m16 26 6 1m11 0 6-1':'M19 24v4m18-4v4'}"/><path d="${mouths[(i+Math.floor(i/4))%4]}" fill="#19142e"/><path stroke="white" d="m12 33 3 1m26 0 3-1"/></svg>`
+ return `<svg class="buddy" viewBox="0 0 56 56" stroke="#19142e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="${colors[i]}"><path d="M6 34Q5 11 28 11t22 23q0 16-22 16T6 34Z"/><path d="${tops[i%4]}"/><path stroke-width="5" d="${i%3===1?'m16 26 6 1m11 0 6-1':'M19 24v4m18-4v4'}"/><path d="${mouths[(i+Math.floor(i/4))%4]}" fill="#19142e"/><path stroke="white" d="m12 33 3 1m26 0 3-1"/>${costumes[document.body.dataset.game]||""}</svg>`
 }
-const liveGames=['who','alibi','pitch']
+const liveGames=keys(games)
 function roundText(s){
  const o=options(s)
  return (finale(s)?'Final round':'Round '+s.round+(o.rounds?' / '+o.rounds:''))+(multiplier(s)===2?' · 2× points':'')

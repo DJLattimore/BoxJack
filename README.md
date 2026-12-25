@@ -1,8 +1,25 @@
-# BOXJACK · GitHub Pages edition
+# BOXJACK Showtime
 
-Firebase project boxjack-746ac is configured. Analytics is inactive. Confirm Anonymous sign-in is enabled and database.rules.json is published in Realtime Database. No changes to firebase.js are needed.
+Extract the ZIP before uploading. Keep audio/ beside index.html and preserve the filenames and folder structure. This edition uses the same Firebase configuration and rules as the ten-game build. If those rules are already live, skip step 2. Use the hosted site for multiplayer.
 
-Upload all extracted files together to the repository root, replacing the old game files. In Settings → Pages choose Deploy from a branch → main → / (root) and save. Open the published URL, choose Play and scan the QR on three phones. Use Preview for samples without creating a room.
+## What to try
+
+Choose Studio tour for a local preview. For a match choose Play now and join from 3 to 8 separate phone browsers. Sound plays on the host after a click or keypress. Open Mix to set the music, speech and crowd volume, toggle captions or audition a specific clip. Check Sound on if the booth is silent. Each of the ten hosts and the announcer has 50 recorded cues. The opening monologue plays in the first empty lobby. Game events trigger a selection of clips, and the booth lets you hear the entire library. Fast transitions cut off speech. Audio includes AI-generated speech, five audience reactions and eleven music loops. The timing map in cuts.js references the encoded tracks in audio/.
+
+Use arrow keys, swipe, or select a numbered tab. F flips a box, T tours it and Enter starts it while the shelf has focus. Standard gamepad controls on the shelf are left/right, X to flip, Y to tour and A to play. Browser support varies. Reduced motion skips the unboxing. Try the record player and the popcorn.
+
+Finish scored rounds to unlock figures and cosmetics. Open Trophies on the shelf or Trophy shelf in the phone lobby. Unlocks and appearance choices are local to that browser. Clearing site storage resets them. The shared screen uses its own appearance settings.
+
+## Firebase and GitHub Pages
+
+1. In Firebase project boxjack-746ac enable Anonymous sign-in and allow new user creation. If you see auth/admin-restricted-operation, check both settings.
+2. In Realtime Database → Rules publish the full updated database.rules.json. The old rules reject submissions in the seven new games. Use this only on the dedicated BOXJACK database.
+3. Upload the entire extracted folder contents to the root of your GitHub Pages branch, replacing old game files. Hard refresh on all devices. Start a new room.
+4. Tap the numbered tabs, click a box, swipe or use the arrow keys. How to play shows scoring and sample prompts. Play now opens a room. Every player needs a separate phone. Return to Games between matches to keep the same room.
+
+In the relay games, purple ink or the opening line passes to another phone for a second timed turn. Players with only one eligible collaboration rate it 1–3 stars. Others choose one favorite. In Secret Sponsor write a sentence with the exact word and three other words of at least three letters. In The Fine Print, the host reveals the hidden terms after all signing decisions. In Questionable Expert, copying the real definition exactly removes that bluff.
+
+The host controls scoring, prompts and timing. Intended for friends who trust the host. Drawing drafts live in the current browser tab. Close rooms after use. See the security notes below.
 
 ## Host controls
 
@@ -11,7 +28,7 @@ Upload all extracted files together to the repository root, replacing the old ga
 - Optional 2× finale doubles all points in the last scheduled round. Endless has no finale.
 - Auto reveal advances after everyone eligible submits or votes. Reveal cards still wait for the host so you can read them aloud. Keep it off for manual pacing.
 - Each player chooses one of eight characters. A phone’s score recap is personal. The lobby sketchpad stays local.
-- A host can copy the join link or show the QR. Surprise me chooses from the three playable games. No sample players or offline multiplayer are included.
+- A host can copy the join link or show the QR. Surprise me chooses from all ten games. No sample players or offline multiplayer are included.
 - Lilita One and Fredoka are bundled under their included SIL Open Font Licenses.
 
 ## Party controls

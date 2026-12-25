@@ -14,6 +14,7 @@ const keys=o=>Object.keys(o||{}), vals=o=>Object.values(o||{})
 function eligible(r,id){
  let s=r.state
  if(!s.active?.[id])return false
+ if(packs[s.game])return s.phase==='answer'?(!s.pass||!!s.turn?.[id]):!!keys(r.mine?.[id]?.choices).length
  if(s.phase==='answer')return s.game!=='alibi'||!!s.pair[id]
  if(s.phase!=='vote')return false
  if(s.game==='alibi')return !s.pair[id]

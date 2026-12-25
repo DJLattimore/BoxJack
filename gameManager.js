@@ -10,7 +10,7 @@ function advance(r,cmd,now){
   s.options=opts;s.rev++;return
  }
  const go=(phase,secs=0)=>{s.phase=phase;s.end=secs?now+secs*1000:0;s.rev++}
- const clear=()=>{for(let k of ['answers','order','votes','mine'])delete r[k]}
+ const clear=()=>{for(let k of ['answers','order','votes','mine','first','links','partner','secrets'])delete r[k]}
  const reset=(game,phase)=>{clear();r.state={game,phase,options:opts,rev:s.rev+1,round:0}}
  if(cmd==='menu'){reset(g,'menu');return}
  if(cmd==='lobby'){reset(g,'lobby');return}
@@ -34,7 +34,8 @@ function advance(r,cmd,now){
    let pair=queue.splice(0,2);r.queue=queue.concat(pair)
    s.pair=Object.fromEntries(pair.map(id=>[id,true]))
   }
-  go(s.round===1?'intro':'countdown',3);return
+  if(packs[g])prepare(r,ids)
+  go(s.round===1?'intro':'countdown',s.round===1?7:3);return
  }
  if(p==='intro')return go('rules')
  if(p==='rules')return go('countdown',3)
@@ -43,6 +44,7 @@ function advance(r,cmd,now){
   let [n,total]=progress(r)
   if(now<s.end&&n<total)throw Error('Waiting for submissions.')
  }
+ if(packs[g]&&['answer','reveal','vote'].includes(p))return expand(r,go,writing,voting)
  const results=()=>{score(r);explain(r);go('results',10)}
  if(p==='answer'){
   s.index=0
