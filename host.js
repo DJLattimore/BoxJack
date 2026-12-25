@@ -73,8 +73,6 @@ function screen(r){
 }
 async function act(cmd){
  if(!cmd)return
- if($('.collection')&&busy)return
- if(cmd==='library'){allGames();return}
  if(cmd==='table'&&data)return
  if(cmd==='table'&&!busy){setupTable(liveGames[selected]);return}
  if(localAction(cmd)||encoreAction(cmd))return
@@ -112,7 +110,7 @@ async function act(cmd){
  }catch(e){warn(e.code==='auth/admin-restricted-operation'?'Hosting is unavailable. Enable Anonymous sign-in and new user creation in Firebase, or choose Pass & play.':e.message);if($(".collection"))booth.music(10);if(data?.state.end&&!couch)auto=setTimeout(()=>screen(data),1200)}
  finally{busy=false}
 }
-main.onclick=e=>{let b=e.target.closest('button');if(b)act(b.matches('.case[data-current=true]')?'flip':b.dataset.cmd)}
+main.onclick=e=>{let b=e.target.closest('button');if(b)act(b.dataset.cmd)}
 function watchRoom(){
  main.textContent='Opening room…'
  connect().then(()=>{room=at(code);room.on('value',snap=>screen(snap.val()),()=>main.innerHTML='<a href="index.html">Room unavailable · Back to games</a>')}).catch(e=>warn(e.message))

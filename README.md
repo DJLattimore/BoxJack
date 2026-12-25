@@ -1,4 +1,4 @@
-# BOXJACK After Hours · Night Shelf
+# BOXJACK After Hours
 
 Extract the ZIP before uploading. Keep audio/ beside index.html and preserve the filenames and folder structure. This edition uses the same Firebase configuration and rules as the ten-game build. If those rules are already live, skip step 2. Use the hosted site for multiplayer.
 
@@ -8,11 +8,11 @@ Choose Pass & play to share one device between 3 and 8 people. Enter nicknames o
 
 Choose Host online on GitHub Pages to create a QR room. Each player joins from a separate phone. If hosting fails, the shelf still offers Pass & play. Continue through the score screen to see the final winners. Use Suggest a game to highlight an unplayed title on the shelf. Game night standings track wins and total points in the same room and host tab. A tie gives all champions a win.
 
-Open Tour to hear the host for the selected studio. Use the sliders icon to adjust music, voices, crowd, effects and captions, or audition specific lines. The Verdict shortcut plays Judge Biscuit’s combined take. Music and voices start after a click or keypress. The host plays the sound. In normal play, a line finishes before the next phase speaks. Fast changes can skip obsolete cues. Manual auditions can replace the active clip.
+Open Tour to hear the host for the selected studio. Open Mix to adjust music, voices, crowd, effects and captions, or audition specific lines. The Verdict shortcut plays Judge Biscuit’s combined take. Music and voices start after a click or keypress. The host plays the sound. In normal play, a line finishes before the next phase speaks. Fast changes can skip obsolete cues. Manual auditions can replace the active clip.
 
-The ten hosts and announcer have 54 timed cues each, plus a bonus opening monologue in the Sound booth. Speech, nine audience reactions, effects and eleven music loops are AI-generated. Keep cuts.js and lines.js together with the audio folder. The host loads voice recordings by character. New prompts are in encore.js. All drawings use purple for the first pass and pink for the second. Clear and Undo both support Redo. Use Spotlight during reveals to show individual entries.
+The ten hosts and announcer have 54 timed cues each, plus a bonus opening monologue in Mix. Speech, nine audience reactions, effects and eleven music loops are AI-generated. Keep cuts.js and lines.js together with the audio folder. The host loads voice recordings by character. New prompts are in encore.js. All drawings use purple for the first pass and pink for the second. Clear and Undo both support Redo. Use Spotlight during reveals to show individual entries.
 
-Swipe, use the arrow keys or tap a dot on the shelf. Open All games with G and choose a title directly, or press 1–9 or 0 for game ten. The stars in this view mark collected figures. R picks a different game at random. Click the selected box or press F to flip it. T starts a studio tour. Enter activates the focused button or starts the selected game when the page has focus. Standard gamepad controls on the shelf are left/right, X to flip, Y to tour and A to play. Browser support varies. Reduced motion skips the unboxing. Try the record and the popcorn beside All games.
+Use arrow keys, swipe, or select a numbered tab. F flips a box, T tours it and Enter starts it while the shelf has focus. Standard gamepad controls on the shelf are left/right, X to flip, Y to tour and A to play. Browser support varies. Reduced motion skips the unboxing. Try the record player and the popcorn.
 
 Finish scored rounds to unlock figures and cosmetics. Open Trophies on the shelf or Trophy shelf in the phone lobby. Unlocks and appearance choices are local to that browser. Clearing site storage resets them. The shared screen uses its own appearance settings.
 
@@ -21,7 +21,7 @@ Finish scored rounds to unlock figures and cosmetics. Open Trophies on the shelf
 1. In Firebase project boxjack-746ac enable Anonymous sign-in and allow new user creation. If you see auth/admin-restricted-operation, check both settings.
 2. For a new setup or an older three-game build, in Realtime Database → Rules publish the full updated database.rules.json. The old rules reject submissions in the seven new games. Use this only on the dedicated BOXJACK database.
 3. Upload the entire extracted folder contents to the root of your GitHub Pages branch, replacing old game files. Hard refresh on all devices. Start a new room.
-4. Tap the dots, click a box, swipe or use the arrow keys. How to play shows scoring and sample prompts. Host online opens a room. Every online player needs a separate phone. Return to Games between matches to keep the same room.
+4. Tap the numbered tabs, click a box, swipe or use the arrow keys. How to play shows scoring and sample prompts. Host online opens a room. Every online player needs a separate phone. Return to Games between matches to keep the same room.
 
 In the relay games, purple ink or the opening line passes to another phone for a second timed turn. Players with only one eligible collaboration rate it 1–3 stars. Others choose one favorite. In Secret Sponsor write a sentence with the exact word and three other words of at least three letters. In The Fine Print, the host reveals the hidden terms after all signing decisions. In Questionable Expert, copying the real definition exactly removes that bluff.
 
@@ -50,6 +50,6 @@ Start Who Said That? with three phones. Try a duplicate nickname, refresh one jo
 
 ## Code map and trust model
 
-marquee.js draws the logo, shelf backdrop and ten box covers. covers.js and shelf.css control the menu. firebase.js owns authentication, server clock, connections and database writes. gameManager.js advances a room in a host transaction. games.js holds eligibility, scores and catalog. prompts.js holds content. common.js, studio.js, host.js and player.js render the two interfaces. qr.js is Kazuhiko Arase’s QR Code Generator (see QR-LICENSE.txt). pop.mp3 is an original sound effect.
+firebase.js owns authentication, server clock, connections and database writes. gameManager.js advances a room in a host transaction. games.js holds eligibility, scores and catalog. prompts.js holds content. common.js, studio.js, host.js and player.js render the two interfaces. qr.js is Kazuhiko Arase’s QR Code Generator (see QR-LICENSE.txt). pop.mp3 is an original sound effect.
 
 The room code is a casual invitation. Permissions separate public match state from private submissions and restrict each player to their own actions. The host is trusted and can inspect all data. Anonymous identities cannot prove that someone is using a physical phone or prevent multiple browser profiles. Keep this to trusted groups. Before public release move authoritative decisions to trusted infrastructure, add abuse controls, retention and monitoring. For Unity, port the reducer and scoring first, retaining the rooms/{code} schema and replacing browser UI and Firebase bindings.
