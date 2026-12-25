@@ -1,0 +1,11 @@
+const bank={
+ who:["What’s the worst thing to say at a wedding?","What’s the most useless superpower?","What should never be in a school lunch?","What did the principal just ban?","What would you name a very expensive hamster?","What’s your first law as mayor of the moon?","What would make a terrible candle scent?","What’s the last thing you want your pilot to say?","What’s an immediate red flag on a résumé?","What’s your secret talent during a zombie apocalypse?","What’s written on your villain business card?","What’s the worst possible prize in a cereal box?","What would you do with 30 seconds of invisibility?","What would your fridge complain about?","What’s a terrible name for a roller coaster?","What do aliens think humans do for fun?","What’s the worst excuse for missing band practice?","What would you yell before jumping out of a cake?","What’s a weird thing to autograph?","What deserves its own Olympic event?"],
+ alibi:["Someone replaced every school desk with a refrigerator.","The moon was listed for sale online.","Someone filled the pool with mashed potatoes.","The entire marching band vanished during halftime.","A penguin was elected class president.","Every stop sign now says MAYBE.","Someone taught the zoo animals to pick locks.","A parade of lawn mowers shut down the highway.","The museum’s dinosaur is wearing tiny shorts.","Someone swapped every elevator button with a grape.","The city fountain is dispensing hot soup.","The wedding cake escaped on roller skates."],
+ pitch:"Banana Rocket Grandma Disco Pirate Soup Magnet Marshmallow Lawyer Cloud Pickle Pillow Dinosaur Sneaker Ghost Robot Waffle Shark Pizza Volcano Shampoo Bubble Cowboy Traffic Glitter Tuba Pocket Moon Cat Chair Wizard Laser Rubber Toast Castle Turtle Fan Dragon Backpack Mystery Umbrella Pants Donut Sleepy Tunnel Cheese Invisible Pancake Thunder Fancy Noodle Telescope Potato Karaoke Sandwich Mermaid Chicken Awkward Tiny Whale".split(" ")
+}
+const questions=["Where were you?","What time was it?","Who else was there?","What were you doing?"]
+function shuffle(items){
+ let a=[...items]
+ for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ return a
+}
