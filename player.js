@@ -1,9 +1,10 @@
-let code=params.get('room')||'',players,state,color=Math.floor(Math.random()*8),stop,locked=false
+let code=params.get('room')||'',players,state,color=Number(localStorage.bjColor??Math.floor(Math.random()*8)),stop,locked=false
 const formJoin=()=>{
- main.innerHTML=`<header><div class="logo">BOX<span>JACK</span></div><label>KNOCK OFF EDITION</label></header>
+ main.innerHTML=`<header><div class="logo">BOX<span>JACK</span></div><label>AFTER HOURS</label></header>
  <form><small>ROOM CODE</small><input id="code" placeholder="ABCD" maxlength="4" required autocapitalize="characters" value="${esc(code)}">
  <small>NICKNAME</small><input id="name" placeholder="Your name" autocomplete="nickname" maxlength="15" pattern="[a-zA-Z0-9_]{1,15}" title="Letters, numbers and underscores only" required>
  <small>PICK YOUR CHARACTER</small><div class="palette">${colors.map((c,i)=>`<button type="button" aria-label="Character ${i+1}" aria-pressed="${i===color}" data-color="${i}">${face(i)}</button>`).join('')}</div><button>Join room →</button></form>`
+ $('#name').value=localStorage.bjName||'';$('#code').oninput=e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'')
  main.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{
   $('[aria-pressed=true]').ariaPressed='false';b.ariaPressed='true';color=+b.dataset.color
  })
@@ -16,7 +17,7 @@ async function enter(name){
  try{
   await join(code,name,color)
   history.replaceState(null,'','?room='+code)
-  localStorage.lastRoom=code
+  localStorage.lastRoom=code;if(name)localStorage.bjName=name;localStorage.bjColor=String(color)
   presence()
   main.textContent='Joining…'
   let closed=()=>{delete localStorage.lastRoom;main.innerHTML='<h2>Room closed</h2><a href="join.html">Join another</a>'}
@@ -49,24 +50,31 @@ function show(s){
  main.innerHTML=`<nav>${person(me)} <strong>${s.scores?.[uid]||0} pts</strong></nav><small>${code} · ${p==='menu'?'Game selection':games[g][0]}</small>${s.round?' · '+roundText(s):''}${timerView(s)}<div class="device">${sets[g][1]}</div><div id="task"></div>`
  timer(s.end)
  let task=$('#task')
+ if(['answer','vote'].includes(p)){
+  const total=(g==='who'?s.cards:serial(g)?s.entries:[])?.length||1
+  if(p==='vote'&&total>1)task.insertAdjacentHTML('beforebegin','<div class="miniProgress">'+Array.from({length:total},(_,j)=>'<span class="'+(j===s.index?'current':'')+'"></span>').join('')+' '+(s.index+1)+' / '+total+'</div>')
+  if(document.visibilityState==='visible'&&navigator.userActivation?.hasBeenActive&&localStorage.bjBuzz!=='off')navigator.vibrate?.(35)
+ }
  const wait=t=>task.innerHTML=panel(t)
  if(p==='lobby'||p==='menu'){
   wait(p==='lobby'?mascot(me.color)+'<h2>You’re in!</h2><span id="lobbyMode">'+options(s).pace+' · '+(options(s).rounds||'Unlimited')+' rounds</span>':'The host is picking a game.')
   task.innerHTML+='<details><summary>Lobby sketchpad · private</summary><canvas width="600" height="360"></canvas><button id="clear">Clear</button></details><p><a href="join.html">Switch room</a></p>'
-  task.insertAdjacentHTML('beforeend','<button id="bag">Trophy shelf</button>');$('#bag').onclick=collection;sketch();return
+  task.insertAdjacentHTML('beforeend','<button id="bag">Trophy shelf</button>');$('#bag').onclick=collection
+  if(navigator.vibrate){const buzz=document.createElement('button');const label=()=>buzz.textContent='Vibration · '+(localStorage.bjBuzz==='off'?'Off':'On');buzz.onclick=()=>{localStorage.bjBuzz=localStorage.bjBuzz==='off'?'on':'off';label()};label();task.append(buzz)}
+  sketch();return
  }
  if(p==='intro')return wait(art(g)+'<h2>'+games[g][0]+'</h2>')
  if(p==='rules')return wait(games[g][3])
- if(p==='winner'){confetti();return wait(mascot(me.color)+'<h2>'+(place===1?'You won!':'Place #'+place)+'</h2>'+points+' points')}
+ if(p==='winner'){confetti();const tied=keys(players).filter(k=>(s.scores?.[k]||0)===points).length>1;return wait(mascot(me.color)+'<h2>'+(place===1?(tied?'You tied for first!':'You won!'):(tied?'Tied at #':'Place #')+place)+'</h2>'+points+' points')}
  if(p==='results'||p==='board')return wait(s.skipped?'Round skipped':'<small>Place #'+place+'</small><h2>+'+(s.bonus?.[uid]||0)+' pts</h2>'+esc(s.notes?.[uid]))
  if(!s.active?.[uid])return wait('You’ll play next round.')
  if(p!=='answer'&&p!=='vote')return wait(p==='countdown'?'Get ready!':p==='reveal'?'Check the big screen. Voting is next.':games[g][1])
  let answer=p==='answer',path=answer?'answers':'votes/'+s.index
  if(g==='alibi'&&!!s.pair[uid]!==answer)return wait(answer?'Investigator! Wait for both stories.':'The investigators are voting.')
- let ref=room.child(path+'/'+uid)
+ let ref=room.child(path+'/'+uid),sending=false
  wait('Checking your entry…')
  async function render(v){
-  if(v.exists()&&v.val().rev===rev)return wait('<h2>✓ Locked in!</h2>Watch the big screen.')
+  if(v.exists()&&v.val().rev===rev)return wait(mascot(me.color)+'<h2>✓ Locked in!</h2>'+cueCards[liveGames.indexOf(g)])
   if(packs[g])return controller(s,task,submit)
   if(!answer&&g==='who'){
    let mine=await room.child('mine/'+uid).once('value')
@@ -100,8 +108,10 @@ function show(s){
   }
  }
  async function submit(a){
+  if(sending||state!==s)return
   if(!connected||clock()>s.end)return warn('Offline or time’s up.')
-  try{await send(path,{...a,rev});if(answer&&state===s)sessionStorage.removeItem(draftKey)}catch{warn('Entry rejected. Check the timer and connection.')}
+  sending=true
+  try{await send(path,{...a,rev});if(answer&&state===s)sessionStorage.removeItem(draftKey)}catch{sending=false;warn('Entry rejected. Check the timer and connection.')}
  }
  ref.on('value',render,()=>warn('Unable to load your entry.'))
  stop=()=>ref.off('value',render)

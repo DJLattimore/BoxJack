@@ -20,7 +20,7 @@ function scenery(g){
  const path=(d,c)=>'<path d="'+d+'" fill="'+c+'"/>'
  const group=(x,y,a,c='')=>'<g transform="translate('+x+' '+y+')"><g class="'+c+'">'+a+'</g></g>'
  const label=(x,y,t,size=26,c=light)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-family="Lilita" text-anchor="middle" font-size="'+size+'">'+t+'</text>'
- const pair=a=>a+'<g transform="translate(1600 0) scale(-1 1)">'+a+'</g>'
+ const pair=a=>a+'<g transform="translate(1600 0) scale(-1 1)">'+a.replace(/<text x="([^"]+)"/g,(_,x)=>'<text transform="translate('+(2*Number(x))+' 0) scale(-1 1)" x="'+x+'"')+'</g>' 
  const beam=path('M0 0L-240 760H260Z','url(#beam)')
  const city=rect(0,0,360,505,'#171943')+circ(215,95,52,'#fee6ae')+repeatArt(12,i=>group(30*i,125+i*71%170,rect(0,0,40,400,i%2?'#241e48':'#101534')+repeatArt(9,j=>rect(8+(j%2)*13,12+24*j,7,12,j%3?light:'#61618d'))))+rect(0,0,355,500,'url(#rain)')+rect(174,0,13,500,'#14112a')+rect(0,211,360,15,'#14112a')+rect(0,492,360,17,'#100e22')
  const bulbs=repeatArt(11,i=>circ(0,i*53,10,'#fff3a5')+circ(0,i*53,24,'url(#glint)'))

@@ -16,7 +16,7 @@ function openingTitle(g){
  return '<div class="credits"><div class="introprop">'+art(g)+'</div><small>'+sets[g][7]+'</small><h1>'+games[g][0]+'</h1><span>With '+stars[liveGames.indexOf(g)]+'</span></div>'
 }
 function roomProps(){
- return '<div class="studioTV"><div>BOX<span>JACK</span></div><small>KNOCK OFF EDITION</small></div><div class="leftToy">'+btn('record','◉')+'</div><div class="rightToy">'+btn('snack','✦')+'</div><div class="decor">'+cabinet.unlocked.map(g=>art(g)).join('')+'</div>'
+ return '<div class="studioTV"><div>BOX<span>JACK</span></div><small>AFTER HOURS</small></div><div class="leftToy">'+btn('record','◉')+'</div><div class="rightToy">'+btn('snack','✦')+'</div><div class="decor">'+cabinet.unlocked.map(g=>art(g)).join('')+'</div>'
 }
 function flip(){
  swapped=!swapped
@@ -45,15 +45,15 @@ function tour(g){
  touring=true;world(g);theme(g)
  document.body.dataset.game=g;document.body.dataset.phase='intro';booth.music(liveGames.indexOf(g))
  main.innerHTML='<nav><strong>STUDIO TOUR</strong>'+btn('endtour','Back to shelf')+'</nav><div class="stage">'+openingTitle(g)+'<footer>'+btn('demo','Skip intro')+'</footer></div>'
- booth.speak(g,0,3,true)
+ booth.speak(g,50,1,true)
  clearTimeout(rollTimer);rollTimer=setTimeout(()=>{if(touring)demo()},6200)
 }
 function demo(){
  clearTimeout(rollTimer)
  const g=liveGames[selected],s=sets[g]
  document.body.dataset.phase='rules'
- main.innerHTML='<nav><strong>'+s[0]+'</strong><div>'+btn('mix','Sound')+btn('endtour','Shelf')+'</div></nav><div class="stage tour">'+bust(g)+'<h1>'+games[g][0]+'</h1>'+panel('<small>'+s[1]+'</small><p>'+games[g][3]+'</p><div class="castrow">'+colors.map((c,i)=>crew(i,g)).join('')+'</div>')+'<footer>'+btn('sample','Voice line')+btn('audience','Audience')+btn('nexttour','Next studio →')+'</footer></div>'
- booth.speak(g,3,1,true)
+ main.innerHTML='<nav><strong>'+s[0]+'</strong><div>'+btn('mix','Sound')+btn('endtour','Shelf')+'</div></nav><div class="stage tour">'+bust(g)+'<h1>'+games[g][0]+'</h1>'+panel('<small>'+s[1]+'</small><p>'+games[g][3]+'</p><div class="castrow">'+colors.map((c,i)=>crew(i,g)).join('')+'</div>')+'<footer>'+btn('sample','Host banter')+btn('audience','Audience')+btn('nexttour','Next studio →')+'</footer></div>'
+ booth.cue(g,3)
 }
 function localAction(cmd){
  if(cmd==='mix'){booth.settings();return true}
@@ -62,8 +62,8 @@ function localAction(cmd){
  if(cmd==='record'||cmd==='snack'){booth.speak('host',cmd==='record'?47:46,1,true);booth.react(1);confetti();return true}
  if(cmd==='endtour'){clearTimeout(rollTimer);touring=false;booth.silence();menu();return true}
  if(cmd==='demo'){demo();return true}
- if(cmd==='sample'){booth.speak(liveGames[selected],0,50,true);return true}
- if(cmd==='audience'){booth.react(viewIndex++%5);return true}
+ if(cmd==='sample'){booth.speak(liveGames[selected],50,4,true);return true}
+ if(cmd==='audience'){booth.react(viewIndex++%9);return true}
  if(cmd==='nexttour'){selected=(selected+1)%10;tour(liveGames[selected]);return true}
  return false
 }

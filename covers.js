@@ -15,20 +15,20 @@ const num=i=>String(i+1).padStart(2,'0')
 function showcase(i){
  resetFlip();selected=(i+10)%10
  const g=liveGames[selected], [title,desc,c]=games[g]
- document.body.style.setProperty('--glow',c)
+ document.body.style.setProperty('--glow',c);theme(g)
  document.querySelectorAll('.case').forEach((b,k)=>{
   const d=(k-selected+15)%10-5
   b.style.setProperty('--d',d);b.style.setProperty('--a',Math.abs(d))
   b.style.zIndex=10-Math.abs(d);b.dataset.current=d===0;b.tabIndex=d===0?0:-1
   b.style.visibility=Math.abs(d)>3?'hidden':'visible'
  })
- $('#caption').innerHTML=`<small>GAME ${num(selected)} / 10 &nbsp; • &nbsp; 3–8 PLAYERS</small><p>${desc}</p><div>${btn('preview-'+g,'How to play')}<button id="flip" data-cmd="flip">Flip ↻</button>${btn('tour','Studio tour')}${btn(g,'Play now →')}</div>`
+ $('#caption').innerHTML=`<small>GAME ${num(selected)} / 10 &nbsp; • &nbsp; 3–8 PLAYERS</small><p>${desc}</p><div>${btn('preview-'+g,'How to play')}<button id="flip" data-cmd="flip">Flip ↻</button>${btn('tour','Tour')}${!data?btn('table','Pass & play'):''}${btn(g,data?'Play →':'Host online →')}</div>`
  document.querySelectorAll('.tab').forEach((t,k)=>t.setAttribute('aria-pressed',k===selected))
 }
 function menu(){
  document.body.dataset.phase='menu';delete document.body.dataset.game;world('room');booth.music(10)
- main.innerHTML=`<nav><strong>✦ BOX<span>JACK</span></strong><div>${data?btn('close','Close room'):'<a href="join.html">Join on phone ↗</a>'}${btn('locker','Trophies')}${btn('mix','Mix')}${btn('sound',localStorage.quiet==='1'?'Sound off':'Sound on')}${btn('full','⛶')}</div></nav>
- ${roomProps()}<div class="collection"><small>${data?'ROOM '+code:'KNOCK OFF EDITION'} &nbsp; / &nbsp; VOL. 01</small>
+ main.innerHTML=`<nav><strong>✦ BOX<span>JACK</span></strong><div>${data?btn('close',couch?'Leave table':'Close room'):'<a href="join.html">Join on phone ↗</a>'}${btn('locker','Trophies')}${btn('mix','Mix')}${btn('sound',localStorage.quiet==='1'?'Sound off':'Sound on')}${btn('full','⛶')}</div></nav>
+ ${roomProps()}<div class="collection"><small>${data?(couch?'PASS & PLAY':'ROOM '+code):'PARTY COLLECTION'} &nbsp; / &nbsp; VOL. 01</small>
  <div class="display">${liveGames.map((g,i)=>`<button aria-label="Select ${games[g][0]}" data-cmd="select${i}" style="--cover:${games[g][2]}" class="case"><div class="lid"><div class="imprint">✦ BOXJACK <span>№ ${num(i)}</span></div><div class="letter">${titles[i]}</div>${art(g)}<div class="edition">★ &nbsp; ${stars[i]} &nbsp; ★</div></div><div class="spine">${games[g][0]}</div><div class="topside"></div><div class="boxback"><small>${games[g][0]} · 3–8</small>${art(g)}<p>${games[g][3]}</p><div class="mini">${esc(bank[g][0])}</div></div><div class="leftside"></div><div class="underside"></div></button>`).join('')}
  <div class="ledge"></div>${btn('prev','‹')}${btn('after','›')}</div>
  <div class="tabs">${liveGames.map((g,i)=>`<button class="tab" title="${games[g][0]}" aria-label="${games[g][0]}" data-cmd="select${i}" style="--cover:${games[g][2]}">${num(i)}</button>`).join('')}</div>

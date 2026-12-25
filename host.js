@@ -6,7 +6,7 @@ function screen(r){
  if(!r){location.replace('index.html');return}
  let s=r.state,p=s.phase,g=s.game,people=r.players||{},ids=keys(people),name=id=>person(people[id]),n=ids.filter(id=>r.online?.[id]).length
  const fresh=last!==s.rev
- if(!touring){world(p==='menu'?'room':g);booth.stage(r);earn(s,code)}
+ if(!touring){world(p==='menu'?'room':g);booth.stage(r);earn(s,couch?localMatch:code)}
  if(touring&&p==='menu')return
  document.body.dataset.phase=p
  document.body.dataset.game=g
@@ -19,6 +19,7 @@ function screen(r){
   window.scrollTo(0,0)
  }
  if(p==='menu')return menu()
+ if(couch&&['answer','vote'].includes(p)){clearTimeout(auto);return passTurn(r)}
  let title=games[g][0],body='',next='Continue',disabled=false
  let prompt='<h2>'+esc(s.prompt)+'</h2>'
  let pair=keys(s.pair).map(name).join(' & ')
@@ -28,12 +29,12 @@ function screen(r){
  let stories=s.stories?'<div class="duo">'+keys(s.pair).map(id=>panel(name(id)+(s.questions||questions).map((q,i)=>`<p>${q}</p>${esc(s.stories[id]['abcd'[i]])}`).join(''))).join('')+'</div>':''
  if(p==='lobby'){
   let url=new URL('join.html',location.href)
-  let qr=qrcode(0,'M');qr.addData(url.href+'?room='+code);qr.make()
+  let qr;if(!couch){qr=qrcode(0,'M');qr.addData(url.href+'?room='+code);qr.make()}
   const seats=Array.from({length:8},(_,i)=>{
    let id=ids.find(k=>people[k].seat===String(i))
    return id?`<div class="seat ${r.online?.[id]?'':'away'}">${name(id)}${r.online?.[id]?'':' · offline'}</div>`:`<div class="seat empty">+ &nbsp; Seat ${i+1}</div>`
   }).join('')
-  body=`<div class="waiting"><section class="ticket"><small>Scan to join</small><div class="qr">${qr.createSvgTag({scalable:true})}</div><h1>${code}</h1><small>${esc(url.host+url.pathname)}</small>${btn('copy','Copy join link')}</section><div class="party"><h2>${n} ready <small>· ${ids.length}/8 seats</small></h2><div class="seats">${seats}</div>${choices(s)}</div></div>`
+  body=`<div class="waiting">${couch?'<section class="ticket localSeat">'+art(g)+'<h2>Pass & play</h2><p>One device · Private turns</p></section>':`<section class="ticket"><small>Scan to join</small><div class="qr">${qr.createSvgTag({scalable:true})}</div><h1>${code}</h1><small>${esc(url.host+url.pathname)}</small>${btn('copy','Copy join link')}</section>`}<div class="party"><h2>${n} ready <small>· ${ids.length}/8 seats</small></h2><div class="seats">${seats}</div>${choices(s)}</div></div>`
   next=n<3?'Waiting for '+(3-n)+' more…':'Start game →';disabled=n<3
  }else if(p==='intro'||p==='rules'){
   body=art(g)+'<h1>'+title+'</h1>'+panel(games[g][p==='intro'?1:3]);next=p==='intro'?'Skip intro':'Let’s go!';if(p==='intro')body=openingTitle(g)
@@ -67,11 +68,16 @@ function screen(r){
   body='<h1>'+(top.length>1?'It’s a tie!':'Champion!')+'</h1>'+panel(top.map(name).join(' ')+'<h2>'+(s.scores?.[top[0]]||0)+' points</h2>');next=''
  }
  main.innerHTML=`<nav><strong>${title} · ${code}</strong><div>${btn('mix','Mix')}${btn('full','⛶')} ${btn('menu','Games')}</div></nav><div class="stage"><small>${s.round?roundText(s):'LOBBY'}</small>${p==='intro'?'':timerView(s)}${body}<footer>${next?btn('next',next,disabled):''}${p==='board'&&!finale(s)?btn('finish','Finish game'):''}${p==='winner'?btn('lobby','Play again')+btn('menu','Change game'):''}</footer></div>`
- stageLife(r,fresh)
+ stageLife(r,fresh);polishStage(r,fresh)
  if(s.end)auto=setTimeout(()=>act('next'),Math.max(50,s.end-clock()+120))
 }
 async function act(cmd){
- if(localAction(cmd))return
+ if(!cmd)return
+ if($('.collection')&&busy)return
+ if(cmd==='library'){allGames();return}
+ if(cmd==='table'&&data)return
+ if(cmd==='table'&&!busy){setupTable(liveGames[selected]);return}
+ if(localAction(cmd)||encoreAction(cmd))return
  if(cmd==='tour'&&!busy){busy=true;await unbox(liveGames[selected]);busy=false;tour(liveGames[selected]);return}
  if(busy&&cmd!=='next')return
  if(cmd==='next'&&data?.state.phase==='rules')pop()
@@ -93,15 +99,20 @@ async function act(cmd){
  busy=true
  try{
   if(liveGames.includes(cmd))await unbox(cmd)
+  if(couch){
+   if(cmd==='close'){leaveTable();return}
+   if(cmd!=='menu'||['lobby','winner'].includes(data.state.phase)||confirm('End this match?'))tableAdvance(cmd)
+   return
+  }
   if(!data){
    if(!firebaseConfig.databaseURL){spotlight(cmd);warn('Preview mode · Add your Firebase web config to host a room.');return}
    pop();let c=await create(cmd);history.pushState(null,'','host.html?room='+c);code=c;watchRoom()
   }else if(cmd==='close'){if(confirm('Disconnect everyone and delete this room?'))await room.remove()}
   else if(cmd!=='menu'||['lobby','winner'].includes(data.state.phase)||confirm('End this game and clear scores? Everyone stays connected.'))await transition(data.state.rev,cmd)
- }catch(e){warn(e.message);if($(".collection"))booth.music(10);if(data?.state.end)auto=setTimeout(()=>screen(data),1200)}
+ }catch(e){warn(e.code==='auth/admin-restricted-operation'?'Hosting is unavailable. Enable Anonymous sign-in and new user creation in Firebase, or choose Pass & play.':e.message);if($(".collection"))booth.music(10);if(data?.state.end&&!couch)auto=setTimeout(()=>screen(data),1200)}
  finally{busy=false}
 }
-main.onclick=e=>{let b=e.target.closest('button');if(b)act(b.dataset.cmd)}
+main.onclick=e=>{let b=e.target.closest('button');if(b)act(b.matches('.case[data-current=true]')?'flip':b.dataset.cmd)}
 function watchRoom(){
  main.textContent='Opening room…'
  connect().then(()=>{room=at(code);room.on('value',snap=>screen(snap.val()),()=>main.innerHTML='<a href="index.html">Room unavailable · Back to games</a>')}).catch(e=>warn(e.message))

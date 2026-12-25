@@ -40,6 +40,7 @@ function timerView(s){
  return s.end?`<div id="time" data-duration="${length}"></div>`:''
 }
 function choices(s){
+ if(couch){const o=options(s);return '<div class="settings localOpt">'+btn('set-rounds','<small>Rounds</small>'+(o.rounds||'Endless'))+btn('set-double','<small>2× finale</small>'+(o.double?'On':'Off'),!o.rounds)+'</div>'}
  const o=options(s)
  return `<div class="settings">${Object.entries({rounds:['Rounds',o.rounds||'Endless'],pace:['Timer',o.pace],double:['2× finale',o.rounds?(o.double?'On':'Off'):'—'],auto:['Auto reveal',o.auto?'On':'Off']}).map(([k,[label,value]])=>btn('set-'+k,'<small>'+label+'</small>'+value,k==='double'&&!o.rounds)).join('')}</div><p class="hint">${pace[o.pace][0]}s to write · ${pace[o.pace][1]}s per vote</p>`
 }

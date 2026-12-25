@@ -102,6 +102,14 @@ function expand(r,go,writing,voting){
   }
  })
  if(g==='defend')s.entries.forEach((e,j)=>{if(tallies[e.a]>tallies[e.a==='For'?'Against':'For']){add(r.order[j],100);e.result+=' · Winning side'}})
+ for(const id of keys(s.active)){
+  const own=r.order.indexOf(id),partner=r.partner?.indexOf(id)??-1,details=[]
+  if(own!==-1)details.push((relay(g)?'Finish · ':'')+s.entries[own].result)
+  if(partner!==-1)details.push('Start · '+s.entries[partner].result)
+  if(g==='expert')details.push(r.order[+r.votes?.[0]?.[id]?.pick?.slice(1)]==='REAL'?'Found the truth':'The truth slipped by')
+  if(g==='sponsor')details.push(s.entries.filter((e,j)=>{let pick=r.votes?.[j]?.[id]?.pick;return pick&&e.words[+pick.slice(1)]===e.word}).length+' ads spotted')
+  s.notes[id]=details.join(' · ')||'No entry'
+ }
  s.scores=s.scores||{}
  keys(s.bonus).forEach(k=>s.scores[k]=(s.scores[k]||0)+s.bonus[k])
  go('results',10)
@@ -117,10 +125,10 @@ function gallery(s,players){
   return panel('<small>#'+(i+1)+'</small>'+(g==='draw'?picture(e.a,e.b):'<div>'+esc(e.a)+'</div>'+(e.b?'<strong>'+esc(e.b)+'</strong>':''))+(res?'<hr>'+(author==='REAL'?'✓ REAL DEFINITION':person(players[author]))+(s.partners?' + '+person(players[s.partners[i]]):'')+'<p>'+esc(e.result)+'</p>':''))
  }).join('')+'</div>'
 }
-async function controller(s,task,submit){
+async function controller(s,task,submit,local){
  const g=s.game
- const mine=(await room.child('mine/'+uid).once('value')).val()
- if(state!==s||!task.isConnected)return
+ const mine=local?local.mine:(await room.child('mine/'+uid).once('value')).val()
+ if((!local&&state!==s)||!task.isConnected)return
  if(!mine||s.phase==='vote'&&!mine.choices){task.innerHTML=panel('Sit this one out. Watch the big screen!');return}
  if(s.phase==='vote'){
   const rate=keys(mine.choices).some(k=>k.startsWith('m'))
@@ -136,31 +144,48 @@ async function controller(s,task,submit){
  }
  const label={defend:'Argue '+mine.hint,sponsor:'Hide this word · '+mine.hint,expert:'Invent a false definition',draw:s.pass?'Finish in pink':'Start in purple',scene:s.pass?'Deliver the last line':'Write the opening line',time:s.pass?'Headline 100 years later':'Change one event',print:'Your tempting offer'}[g]
  task.innerHTML='<h2>'+esc(s.prompt)+'</h2>'+((mine.base&&g!=='draw')?panel(esc(mine.base)):'')+'<form><label>'+esc(label)+'</label></form>'
- const form=task.querySelector('form'),key='extra-'+code+'-'+uid
+ const form=task.querySelector('form'),key='extra-'+(local?local.key+'-'+local.id:code+'-'+uid)
  const saved=JSON.parse(sessionStorage.getItem(key)||'{}')
  const draft=saved.rev===s.rev&&saved.end===s.end?saved.value:null
  function save(value){sessionStorage.setItem(key,JSON.stringify({rev:s.rev,end:s.end,value}))}
  if(g==='draw'){
-  form.innerHTML+='<div id="sketch"></div><button type="button" id="undo">Undo stroke</button><button>Lock in</button>'
-  let strokes=draft||[],pen=null
+  form.innerHTML+='<div id="sketch"></div><progress class="inkBar" aria-label="Ink remaining" max="12000"></progress><div class="toolrow"><button type="button" id="undo">↶ Undo</button><button type="button" id="redo">↷ Redo</button><button id="wipe" type="button">Clear</button></div><button>Lock in</button>'
+  let strokes=draft||[],pen=null,redo=[]
   const area=$('#sketch')
-  function paint(){area.innerHTML=picture(mine.base||strokes.join(''),mine.base?strokes.join(''):'')}
+  function paint(){area.innerHTML=picture(mine.base||strokes.join(''),mine.base?strokes.join(''):'')
+   $('.inkBar').value=Math.max(0,12000-strokes.join('').length)
+   $('#undo').disabled=!strokes.length;$('#redo').disabled=!redo.length;$('#wipe').disabled=!strokes.length
+  }
   paint()
   function point(e){
    const rect=area.getBoundingClientRect()
    return Math.max(0,Math.min(320,Math.round((e.clientX-rect.x)*320/rect.width)))+','+Math.max(0,Math.min(210,Math.round((e.clientY-rect.y)*210/rect.height)))
   }
-  area.onpointerdown=e=>{if(strokes.join('').length>11950)return;pen=e.pointerId;area.setPointerCapture(pen);const pt=point(e);strokes.push('M'+pt+'L'+pt);paint()}
+  area.onpointerdown=e=>{if(pen!==null||strokes.join('').length>11950)return;redo=[];pen=e.pointerId;area.setPointerCapture(pen);const pt=point(e);strokes.push('M'+pt+'L'+pt);paint()}
   area.onpointermove=e=>{if(e.pointerId!==pen||strokes.join('').length>11980)return
-   const pt=point(e);if(!pt.includes('-'))strokes[strokes.length-1]+='L'+pt;paint()}
+   const pt=point(e);if(!strokes.length)return
+   const prev=strokes.at(-1).split('L').at(-1).split(',').map(Number),cur=pt.split(',').map(Number)
+   if(Math.hypot(prev[0]-cur[0],prev[1]-cur[1])>=2){strokes[strokes.length-1]+='L'+pt;paint()}}
   area.onlostpointercapture=()=>{pen=null;save(strokes)}
-  $('#undo').onclick=()=>{strokes.pop();paint();save(strokes)}
+  $('#undo').onclick=()=>{if(strokes.length)redo.push([strokes.pop()]);paint();save(strokes)}
+  $('#redo').onclick=()=>{if(redo.length)strokes.push(...redo.pop());paint();save(strokes)}
+  $('#wipe').onclick=()=>{if(strokes.length)redo.push(strokes.splice(0));paint();save(strokes)}
   form.onsubmit=e=>{e.preventDefault();if(strokes.length)submit({a:strokes.join('')});else warn('Draw a stroke first.')}
   return
  }
  form.innerHTML+='<input name="a" maxlength="90" required autocomplete="off">'+(g==='print'?'<label>Hidden catch<input name="b" maxlength="110" required></label><label>Most players will<select name="c"><option>Sign</option><option>Pass</option></select></label>':'')+'<button>Lock in</button>'
  if(draft)for(let k of keys(draft))form.elements[k].value=draft[k]
- form.oninput=()=>save(Object.fromEntries(new FormData(form)))
+ const meter=document.createElement('small');meter.className='limit';form.elements.a.after(meter)
+ if(g==='sponsor')meter.className='checklist'
+ function refresh(){
+  let a=form.elements.a.value
+  if(g==='sponsor'){
+   const words=new Set(a.toLowerCase().match(/[a-z]{3,}/g)||[]),found=words.delete(mine.hint)
+   meter.innerHTML='<span class="'+(found?'yes':'')+'">'+(found?'✓ ':'')+esc(mine.hint)+'</span><span class="'+(words.size>=3?'yes':'')+'">'+Math.min(words.size,3)+' / 3 other words</span>'
+  }else meter.textContent=a.length+' / 90'
+ }
+ refresh()
+ form.oninput=()=>{refresh();save(Object.fromEntries(new FormData(form)))}
  form.onsubmit=e=>{
   e.preventDefault()
   const obj=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]))
