@@ -1,6 +1,37 @@
-# BOXJACK After Hours · Night Shelf
+# BOXJACK The Knock Off Edition
 
-Extract the ZIP before uploading. Keep audio/ beside index.html and preserve the filenames and folder structure. This edition uses the same Firebase configuration and rules as the ten-game build. If those rules are already live, skip step 2. Use the hosted site for multiplayer.
+## Publish the web game on GitHub Pages
+
+This repository is the browser edition. No build step or package installation is required.
+
+1. Create a GitHub repository named `boxjack` (or your preferred name).
+2. Extract this archive and upload **all of its contents** to the repository root, including `index.html`, `audio/`, and the hidden configuration files. Do not upload the ZIP itself.
+3. Commit the files to `main`. In repository **Settings → Pages**, select **Deploy from a branch**, then **main** and **/ (root)**. Save.
+4. Open the Pages URL shown in Settings. It will be similar to `https://YOUR-USERNAME.github.io/boxjack/`.
+5. If online rooms fail, follow the Firebase setup below and add your GitHub Pages hostname (for example `YOUR-USERNAME.github.io`) to Firebase Authentication's authorized domains.
+
+Alternatively, from this extracted folder with Git installed, create an empty repository on GitHub, then run:
+
+```sh
+git init
+git add .
+git commit -m "Initial BOXJACK release"
+git branch -M main
+git remote add origin https://github.com/YOUR-USERNAME/boxjack.git
+git push -u origin main
+```
+
+Keep the existing Firebase browser configuration in `firebase.js`; it is intentionally public client configuration, not a service-account credential. Never commit service-account keys or admin credentials. Realtime Database access is governed by the deployed rules. The web version is intended for trusted friend groups, not unrestricted public multiplayer.
+
+To test locally, run `python -m http.server 8000` and visit `http://localhost:8000/`. Pass & play runs without Firebase; online rooms require Firebase access.
+
+A separate Unity source repository is available for the local desktop edition.
+
+Extract the ZIP and serve the contents from GitHub Pages or another web server. For offline play with sound, open the separate standalone HTML file. Keep audio/ beside index.html and preserve the filenames and folder structure. This edition uses the same Firebase configuration and rules as the ten-game build. If those rules are already live, skip step 2. Use the hosted site for multiplayer.
+
+## Stage art
+
+Each game has its own animated set. Choose a box and select Tour to see the set before starting a match. Skip intro opens the rules and cast. Use the reduced motion setting on your device for still backgrounds. The same scenery adapts to portrait screens. Keep sets.js, show.js, show.css and knock.css beside world.js when publishing.
 
 ## What to try
 
@@ -8,7 +39,7 @@ Choose Pass & play to share one device between 3 and 8 people. Enter nicknames o
 
 Choose Host online on GitHub Pages to create a QR room. Each player joins from a separate phone. If hosting fails, the shelf still offers Pass & play. Continue through the score screen to see the final winners. Use Suggest a game to highlight an unplayed title on the shelf. Game night standings track wins and total points in the same room and host tab. A tie gives all champions a win.
 
-Open Tour to hear the host for the selected studio. Use the sliders icon to adjust music, voices, crowd, effects and captions, or audition specific lines. The Verdict shortcut plays Judge Biscuit’s combined take. Music and voices start after a click or keypress. The host plays the sound. In normal play, a line finishes before the next phase speaks. Fast changes can skip obsolete cues. Manual auditions can replace the active clip.
+Open Tour to hear the host for the selected studio. Use the sliders icon to adjust music, voices, crowd, effects and captions, or audition specific lines. Choose Dialogue to emphasize speech, Balanced for everyday play or Party for a louder crowd. Music fades between sets and gets quieter during speech. The Verdict shortcut plays Judge Biscuit’s combined take. Music and voices start after a click or keypress. The host plays the sound. In normal play, a line finishes before the next phase speaks. Fast changes can skip obsolete cues. Manual auditions can replace the active clip.
 
 The ten hosts and announcer have 54 timed cues each, plus a bonus opening monologue in the Sound booth. Speech, nine audience reactions, effects and eleven music loops are AI-generated. Keep cuts.js and lines.js together with the audio folder. The host loads voice recordings by character. New prompts are in encore.js. All drawings use purple for the first pass and pink for the second. Clear and Undo both support Redo. Use Spotlight during reveals to show individual entries.
 
@@ -52,4 +83,4 @@ Start Who Said That? with three phones. Try a duplicate nickname, refresh one jo
 
 marquee.js draws the logo, shelf backdrop and ten box covers. covers.js and shelf.css control the menu. firebase.js owns authentication, server clock, connections and database writes. gameManager.js advances a room in a host transaction. games.js holds eligibility, scores and catalog. prompts.js holds content. common.js, studio.js, host.js and player.js render the two interfaces. qr.js is Kazuhiko Arase’s QR Code Generator (see QR-LICENSE.txt). pop.mp3 is an original sound effect.
 
-The room code is a casual invitation. Permissions separate public match state from private submissions and restrict each player to their own actions. The host is trusted and can inspect all data. Anonymous identities cannot prove that someone is using a physical phone or prevent multiple browser profiles. Keep this to trusted groups. Before public release move authoritative decisions to trusted infrastructure, add abuse controls, retention and monitoring. For Unity, port the reducer and scoring first, retaining the rooms/{code} schema and replacing browser UI and Firebase bindings.
+The room code is a casual invitation. Permissions separate public match state from private submissions and restrict each player to their own actions. The host is trusted and can inspect all data. Anonymous identities cannot prove that someone is using a physical phone or prevent multiple browser profiles. Keep this to trusted groups. Before public release move authoritative decisions to trusted infrastructure, add abuse controls, retention and monitoring. The separate Unity package supports local play.

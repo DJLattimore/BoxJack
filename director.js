@@ -16,10 +16,10 @@ function openingTitle(g){
  return '<div class="credits"><div class="introprop">'+art(g)+'</div><small>'+sets[g][7]+'</small><h1>'+games[g][0]+'</h1><span>With '+stars[liveGames.indexOf(g)]+'</span></div>'
 }
 function roomProps(){
- return '<div class="studioTV"><div>BOX<span>JACK</span></div><small>AFTER HOURS</small></div><div class="leftToy">'+btn('record','◉')+'</div><div class="rightToy">'+btn('snack','✦')+'</div><div class="decor">'+cabinet.unlocked.map(g=>art(g)).join('')+'</div>'
+ return '<div class="studioTV"><div>BOX<span>JACK</span></div><small>THE KNOCK OFF EDITION</small></div><div class="leftToy">'+btn('record','◉')+'</div><div class="rightToy">'+btn('snack','✦')+'</div><div class="decor">'+cabinet.unlocked.map(g=>art(g)).join('')+'</div>'
 }
 function flip(){
- swapped=!swapped
+ swapped=!swapped;booth.effect('slide',.9)
  const b=$('.case[data-current=true]')
  if(!b)return
  b.classList.toggle('reverse',swapped)
@@ -31,13 +31,13 @@ function resetFlip(){
  document.querySelectorAll('.reverse').forEach(el=>el.classList.remove('reverse'))
 }
 async function unbox(g){
- resetFlip()
+ resetFlip();booth.effect('openbox')
  const box=$('.case[data-current=true]')
  if(!box||matchMedia('(prefers-reduced-motion: reduce)').matches)return
  const tray=document.createElement('div')
  tray.className='unboxing';tray.style.setProperty('--cover',games[g][2]);tray.style.setProperty('--hot',jacketInk[liveGames.indexOf(g)][2])
  tray.innerHTML='<div class="tray">'+art(g)+box.querySelector('.lid').outerHTML+'</div>'
- document.body.append(tray);booth.music(liveGames.indexOf(g));pop(1.25)
+ document.body.append(tray);booth.music(liveGames.indexOf(g))
  await new Promise(ok=>setTimeout(ok,1300))
  tray.remove()
 }
@@ -46,7 +46,7 @@ function tour(g){
  document.body.dataset.game=g;document.body.dataset.phase='intro';booth.music(liveGames.indexOf(g))
  main.innerHTML='<nav><strong>STUDIO TOUR</strong>'+btn('endtour','Back to shelf')+'</nav><div class="stage">'+openingTitle(g)+'<footer>'+btn('demo','Skip intro')+'</footer></div>'
  booth.speak(g,50,1,true)
- clearTimeout(rollTimer);rollTimer=setTimeout(()=>{if(touring)demo()},6200)
+ clearTimeout(rollTimer);rollTimer=setTimeout(()=>{if(touring)demo()},Math.max(6200,(cuts[g][50][1]-cuts[g][50][0])*1000+550))
 }
 function demo(){
  clearTimeout(rollTimer)

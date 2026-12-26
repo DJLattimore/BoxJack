@@ -7,7 +7,7 @@ const person=p=>`<span class="person">${face(p.color)}${esc(p.name)}</span>`
 const panel=t=>`<section>${t}</section>`
 const theme=g=>document.documentElement.style.setProperty('--accent',games[g][2])
 let toast
-function warn(msg){$('#error').textContent=msg;clearTimeout(toast);toast=setTimeout(()=>$('#error').textContent='',9000)}
+function warn(msg){$('#error').textContent=msg;clearTimeout(toast);toast=setTimeout(()=>$('#error').textContent='',msg.startsWith('Unlocked')?2500:9000)}
 function timer(end){
  clearInterval(window.tick)
  let draw=()=>{let el=$('#time');if(el){

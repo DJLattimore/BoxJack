@@ -1,6 +1,7 @@
 let code=params.get('room')||'',players,state,color=Number(localStorage.bjColor??Math.floor(Math.random()*8)),stop,locked=false
 const formJoin=()=>{
- main.innerHTML=`<header><div class="logo">BOX<span>JACK</span></div><label>AFTER HOURS</label></header>
+ world("room")
+ main.innerHTML=`<header class="phoneBrand">${shelfLogo()}</header>
  <form><small>ROOM CODE</small><input id="code" placeholder="ABCD" maxlength="4" required autocapitalize="characters" value="${esc(code)}">
  <small>NICKNAME</small><input id="name" placeholder="Your name" autocomplete="nickname" maxlength="15" pattern="[a-zA-Z0-9_]{1,15}" title="Letters, numbers and underscores only" required>
  <small>PICK YOUR CHARACTER</small><div class="palette">${colors.map((c,i)=>`<button type="button" aria-label="Character ${i+1}" aria-pressed="${i===color}" data-color="${i}">${face(i)}</button>`).join('')}</div><button>Join room →</button></form>`
@@ -47,7 +48,7 @@ function show(s){
  const tag=rev+'-'+s.end
  if(p!=='answer')sessionStorage.removeItem(draftKey)
  const points=s.scores?.[uid]||0,place=1+keys(players).filter(k=>(s.scores?.[k]||0)>points).length
- main.innerHTML=`<nav>${person(me)} <strong>${s.scores?.[uid]||0} pts</strong></nav><small>${code} · ${p==='menu'?'Game selection':games[g][0]}</small>${s.round?' · '+roundText(s):''}${timerView(s)}<div class="device">${sets[g][1]}</div><div id="task"></div>`
+ main.innerHTML=`<nav>${person(me)} <strong>${s.scores?.[uid]||0} pts</strong></nav><small>${code} · ${p==='menu'?'Game selection':games[g][0]}</small>${s.round?' · '+roundText(s):''}${timerView(s)}<div class="device">${seal(g)}${sets[g][1]}</div><div id="task"></div>`
  timer(s.end)
  let task=$('#task')
  if(['answer','vote'].includes(p)){

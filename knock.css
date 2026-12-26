@@ -1,0 +1,84 @@
+/* The Knock Off Edition. Stage wings have separate cameras so phones can retain both
+   the upper and lower set pieces without stretching the props. */
+body:before{display:none}
+body #set{background:var(--dark,#1b1333);opacity:1;isolation:isolate}
+#set>.setSky,#set>.wing,#set>.fxPane{position:absolute;display:block;inset:0;width:100%;height:100%;overflow:visible;animation:none}
+#set>.wing{right:auto;width:28.125%;transform-origin:0 50%;animation:kArrive .84s cubic-bezier(.19,.88,.37,1) both}
+#set>.wing.east{left:auto;right:0;transform-origin:100% 50%}
+body #set:after{z-index:2;background:linear-gradient(#0b061f94,transparent 16%,transparent 84%,#09061a59),radial-gradient(ellipse 43% 81% at center,#0c072579 28%,#0a051c38 70%,transparent 100%);transition:opacity .65s}
+body[data-phase=intro] #set:after{opacity:.63}
+body:not(.join)[data-phase=winner] #set:after{opacity:.55}
+body:not(.join)[data-phase=results] #set:after{opacity:.83}
+body:not(.join):not([data-phase=menu]) main>nav strong,.join main>nav,.join main>small,
+body:not([data-phase=menu]) .stage>p,.join .device,.join #task>h2,.passArea>small,.passArea>.device,.stage .clue{text-shadow:0 2px 4px #0e091e,0 0 12px #0e091e}
+body:not(.join):not([data-phase=menu]) main>nav strong{font-size:clamp(15px,1.38vw,25px)}
+body:not([data-phase=menu]) .empty{background:#0f0d25a6}
+body:not([data-phase=menu]) .settings button{background:#121029dd}
+body:not([data-phase=menu]) .stage>small{background:#130c26c7}
+body:not(.join):not([data-phase=menu]) .credits{margin:auto;min-height:min(65svh,820px);gap:clamp(5px,1.3svh,17px)}
+body:not(.join) .credits .introprop{width:min(46vw,52svh,540px);position:relative;isolation:isolate}
+.credits .introprop::before{content:'';position:absolute;z-index:-1;inset:-55% -15%;background:radial-gradient(ellipse,color-mix(in srgb,var(--lit) 46%,transparent),transparent 65%);border-radius:50%}
+.credits .introprop svg{width:100%;filter:drop-shadow(0 11px 0 #10072554);overflow:visible}
+body:not(.join) .credits h1{font-size:clamp(39px,min(7.7vw,12.5svh),134px);margin:0;line-height:.95;text-shadow:0 .071em #150b24,0 .093em #150b24,0 .16em .25em #130c2788;paint-order:stroke fill;-webkit-text-stroke:.083em #150c27;text-wrap:balance}
+.credits small{line-height:1.16;font-weight:600;letter-spacing:.045em}
+.credits span{color:#fff6e0;margin-top:.2em}
+body:not(.join) .credits~footer{margin-top:1.4vh}
+body.join #set{opacity:1}
+body.join #set:after{background:linear-gradient(#0b08255c,#08072238 52%,#08061620),radial-gradient(ellipse at 50% 43%,#13072466,transparent 80%)}
+body.join .phoneBrand{margin:clamp(6px,3vh,35px) auto 14px}
+.phoneBrand .shelfLogo{display:block;width:min(86vw,340px);height:auto;margin:auto;filter:drop-shadow(0 6px 11px #140f3499)}
+.join .phoneBrand~form{box-shadow:0 8px #171128,0 12px 50px #0d062872}
+body.join #set[data-set=room] .sky{width:100%;height:100%;animation:none}
+#levelGlow{opacity:0;transition:opacity .5s}
+body[data-phase=winner] #levelGlow,body[data-phase=reveal] #levelGlow,body[data-phase=results] #levelGlow{opacity:1}
+#set .kDim{opacity:.32}
+#set .kBeacon{transition:opacity .5s}
+body:is([data-phase=answer],[data-phase=vote]) #set .kBeacon{opacity:.28}
+body:has(#time.urgent) #set .kBeacon{opacity:.96}
+#set .kAnim{transform-box:fill-box;transform-origin:50% 50%;animation:var(--anim) var(--period,4s) var(--delay,0s) infinite var(--ease,ease-in-out) var(--dir,alternate)}
+@keyframes kArrive{from{transform:scale(1.04);opacity:.24}}
+@keyframes kWave{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
+@keyframes kSmoke{from{transform:translateX(-50px)}to{transform:translateX(40px)}}
+@keyframes kRide{from{transform:translateY(8px) rotate(-2deg)}to{transform:translateY(-14px) rotate(3deg)}}
+@keyframes kBreathe{from{opacity:.36}to{opacity:1}}
+@keyframes kWick{from{transform:scale(.85,1.16) skewX(7deg)}to{transform:scale(1.1,.85) skewX(-8deg)}}
+@keyframes kSpin{to{transform:rotate(360deg)}}
+@keyframes kRain{to{transform:translate(-40px,112px)}}
+@keyframes kShine{0%,67%{opacity:0;transform:translate(-90px)}78%{opacity:1}97%,100%{transform:translate(390px);opacity:0}}
+@keyframes kScan{from{transform:translateY(0)}to{transform:translateY(132px)}}
+@keyframes kUp{0%{transform:translateY(52px);opacity:0}20%{opacity:.94}80%{opacity:.92}100%{transform:translateY(-111px) translateX(16px) rotate(9deg);opacity:0}}
+@keyframes kDrop{0%,15%{opacity:0;transform:translate(0,-45px)}30%{opacity:1}80%{opacity:.93}100%{opacity:0;transform:translate(16px,95px) rotate(48deg)}}
+@keyframes kLift{0%,50%,100%{transform:translateY(0)}67%,81%{transform:translateY(-31px)}}
+@keyframes kCoast{from{transform:translateX(-420px)}to{transform:translateX(1850px)}}
+@keyframes kStrip{to{transform:translateY(-134px)}}
+@keyframes kSwing{0%,62%,100%{transform:rotate(0)}79%{transform:rotate(-21deg)}89%{transform:rotate(3deg)}}
+@keyframes kRing{from{opacity:.85;transform:scale(.89)}to{opacity:0;transform:scale(1.16)}}
+@keyframes kWinner{from{opacity:0;transform:translateY(115px)}to{opacity:1;transform:translateY(0)}}
+@media(max-aspect-ratio: 7/5){
+ #set>.wing{width:34%}
+ body #set:after{background:linear-gradient(#10091f8a,transparent 19% 78%,#10091f57),radial-gradient(ellipse 43% 75%,#10092184,transparent)}
+}
+@media(max-aspect-ratio: 1/1){
+ #set>.wing{width:55vw;height:auto;aspect-ratio:1/2;bottom:0;top:auto;transform-origin:0 100%}
+ #set>.wing.east{top:0;bottom:auto;transform-origin:100% 0}
+ body:not(.join) #set:after{background:linear-gradient(#130a2860,transparent 20% 80%,#130a2833),radial-gradient(ellipse 62% 60%,#0e052995,transparent)}
+ #set .kEdge{opacity:.8}
+ .stage .credits small{max-width:86%;background:#0b04277a;padding:.38em .68em;border-radius:1em}
+ .stage .credits .introprop{width:min(68vw,39svh)}
+ body:not(.join) .credits h1{font-size:clamp(40px,11vw,85px)}
+ .stage .credits span{font-size:clamp(21px,5vw,32px)}
+}
+@media(min-aspect-ratio: 2/1){
+ #set>.wing{width:auto;aspect-ratio:1/2;height:116%;top:-8%}
+ body:not(.join) .credits .introprop{width:min(40vw,41svh)}
+ body:not(.join) .credits h1{font-size:clamp(32px,10vh,100px)}
+}
+@media(prefers-reduced-motion:reduce){
+ #set,#set *,#set:after{animation:none!important;transition:none!important}
+ #set .kHide{opacity:0}
+}
+body[data-game=pitch] .credits .introprop{margin-bottom:clamp(12px,3vh,31px)}
+body[data-game=who] .credits h1{color:#f2ceff}
+body[data-game=sponsor] .credits h1{color:#8cfff1}
+body[data-game=expert] .credits h1{color:#acffa2}
+body[data-game=time] .credits h1{color:#a9f9ff}

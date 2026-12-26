@@ -36,7 +36,7 @@ function setupTable(g){
  dialog.showModal()
 }
 function leaveTable(){
- clearTimeout(auto);clearInterval(window.tick);booth.silence()
+ clearTimeout(auto);clearInterval(window.tick);booth.silence();booth.stopFX()
  couch=false;code='';data=null;last=null;menu()
 }
 function tableAdvance(cmd){
@@ -53,11 +53,11 @@ function passTurn(r){
  const id=todo[0],me=r.players[id], [done,total]=progress(r)
  clearInterval(window.tick);window.scrollTo(0,0)
  const label=writing?s.pass?'Finish the handoff':'Private turn':'Private ballot'
- main.innerHTML='<nav><strong>'+games[g][0]+'</strong>'+btn('menu','Games')+'</nav><div class="passArea"><small>'+label+' · '+(done+1)+' / '+total+'</small><section class="passCard">'+crew(me.color,g)+'<small>PASS TO</small><h1>'+esc(me.name)+'</h1><p>Keep the screen to yourself.</p><button id="uncover">I’m ready</button></section></div>'
+ main.innerHTML='<nav><strong class="showID">'+seal(g)+games[g][0]+'</strong>'+btn('menu','Games')+'</nav><div class="passArea"><small>'+label+' · '+(done+1)+' / '+total+'</small><section class="passCard" style="--student:'+colors[me.color]+'">'+turnDots(done,total)+'<div class="token">'+crew(me.color,g)+'</div><small>PASS TO</small><h1>'+esc(me.name)+'</h1><p>Only you should see the next screen.</p><button id="uncover">I’m ready</button></section></div>'
  $('#uncover').onclick=()=>{
-  const area=$('.passArea')
-  area.innerHTML='<small>'+person(me)+' · '+roundText(s)+'</small><div class="device">'+sets[g][1]+'</div><div id="task"></div>'
-  const task=$('#task')
+  booth.effect('slide');const area=$('.passArea')
+  area.innerHTML='<small>'+person(me)+' · '+roundText(s)+'</small><div class="device">'+seal(g)+sets[g][1]+'</div><div id="task"></div>'
+  const task=$('#task');requestAnimationFrame(()=>{if(task.isConnected)fitStage()})
   task.onclick=e=>e.stopPropagation()
   let sent=false
   function submit(v){
@@ -66,7 +66,7 @@ function passTurn(r){
    if(writing)(r.answers??={})[id]={...v,rev:s.rev}
    else ((r.votes??={})[s.index]??={})[id]={...v,rev:s.rev}
    sessionStorage.removeItem('extra-'+localMatch+'-'+id)
-   task.replaceChildren();pop(1.25)
+   task.replaceChildren();booth.effect('stamp')
    passTurn(r)
   }
   if(packs[g])return controller(s,task,submit,{mine:r.mine[id],id,key:localMatch})

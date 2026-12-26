@@ -48,13 +48,13 @@ function podium(r){
  let s=r.state,all=ranking(r),value=id=>s.scores?.[id]||0
  return '<div class="ranks">'+all.map((id,i)=>{
   let rank=all.findIndex(k=>value(k)===value(id))+1
-  return `<div class="rank" style="--delay:${i*.065}s;--shade:${colors[r.players[id].color]}"><b>#${rank}</b>${person(r.players[id])}<div class="gain">${s.bonus?.[id]?'<mark>+'+s.bonus[id]+'</mark>':''}</div><strong>${value(id)}</strong><div class="track" style="width:${100*value(id)/Math.max(1,value(all[0]))}%"></div></div>`
+  return `<div class="rank ${rank===1?'jointFirst':''}" style="--delay:${i*.065}s;--shade:${colors[r.players[id].color]}"><b>#${rank}</b>${person(r.players[id])}<div class="gain">${s.bonus?.[id]?'<mark>+'+s.bonus[id]+'</mark>':''}</div><strong>${value(id)}</strong><div class="track" style="width:${100*value(id)/Math.max(1,value(all[0]))}%"></div></div>`
  }).join('')+'</div>'
 }
 function spotlight(g){
  const dialog=document.createElement('dialog')
  dialog.style.setProperty('--accent',games[g][2])
- dialog.innerHTML=`<button class="dismiss" aria-label="Close">×</button>${art(g)}<h2>${games[g][0]}</h2><p>${games[g][3]}</p><section><small>Sample prompt</small><p id="sample"></p></section><button id="reroll">Shuffle prompt ↻</button>`
+ dialog.innerHTML=`<button class="dismiss" aria-label="Close">×</button>${art(g)}<h2>${games[g][0]}</h2><p>${games[g][3].replace(' on your phone','')}</p><section><small>Sample prompt</small><p id="sample"></p></section><button id="reroll">Shuffle prompt ↻</button>`
  document.body.append(dialog)
  function roll(){let a=shuffle(bank[g]);$('#sample').textContent=g==='pitch'?a.slice(0,3).join(' • '):a[0]}
  roll();$('#reroll').onclick=roll;dialog.querySelector('.dismiss').onclick=()=>dialog.close()

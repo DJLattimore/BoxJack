@@ -8,6 +8,8 @@ const faces={
  time:`<path fill="#6054bb" d="M43 150 111 36l29 61 51-68 69 122Z"/><circle cx="149" cy="94" r="72" fill="#ffad4e"/><circle cx="149" cy="94" r="60" fill="#fff6da"/><path fill="#ff5777" d="M78 44Q8 4 70 8l34 15Zm127-20q87-44 21 26Z"/><path d="M103 72l26 21m-25 0 23-24m44 0 24 23m-24 0 24-24M130 125q16-24 35 0"/><path stroke="#ff5575" d="M150 42v58l37 13"/><path fill="#ffe62b" d="m252 54-30 41h19l-12 36 48-56h-21l15-21Z"/>`
 }
 Object.assign(cast,faces)
+cast.defend='<g transform="translate(-1 10) scale(.96 .91)"><path fill="#241c3a" d="M59 181Q65 132 140 132Q220 133 224 181Z"/><path fill="#fff5d3" d="M100 155L133 181H155L183 155Z"/>'+
+cast.defend.replace('<g transform="rotate(30 230 85)">','<g class="mallet"><g transform="translate(21 6) rotate(24 230 85)">').replace('M130 156h34l-7 21h-22Z','M144 162l-20-8v23l20-9 20 9v-23Z')+'</g></g>'
 const stars=['Boo','Scout','Honk','Judge Biscuit','Mint','Dr. Cortex','Inky','Clause','Cut','Tick']
 const titles=['Who Said<br>That?','The<br>Alibi','Pitch<br>Please','Defend<br>That!','Secret<br>Sponsor','Questionable<br>Expert','Drawn<br>Together','The Fine<br>Print','The Missing<br>Scene','The Worst<br>Timeline']
 let selected=0
@@ -17,14 +19,14 @@ const makeGameBox=(g,i)=>`<button aria-label="Select ${games[g][0]}" data-cmd="s
  <div class="lid" data-ink="${i}">${jacketScene(i)}
  <div class="imprint"><b>✦ BOXJACK</b><span>№ ${num(i)}</span></div>
  <div class="letter">${titles[i].split('<br>').map(word=>'<span>'+word+'</span>').join('')}</div>
- ${art(g)}<div class="edition"><span>★</span>${stars[i]}<span>★</span></div></div>
+ ${art(g)}<div class="boxSeal">${seal(g)}</div><div class="edition"><span>★</span>${stars[i]}<span>★</span></div></div>
  <div class="spine"><span>${games[g][0]}</span><b>${num(i)}</b></div><div class="topside"></div>
  <div class="boxback"><small>★ &nbsp; ${games[g][0]} &nbsp; ★</small>${art(g)}<p>${games[g][3]}</p><div class="mini">${esc(bank[g][0])}</div></div>
  <div class="leftside"></div><div class="underside"></div></button>`
 function showcase(i){
  resetFlip();selected=(i+10)%10
  const g=liveGames[selected],[title,desc,c]=games[g]
- document.body.style.setProperty('--glow',c);theme(g)
+ document.body.style.setProperty('--glow',c);theme(g);shine(g)
  const focus=document.activeElement
  document.querySelectorAll('.case').forEach((b,k)=>{
   const d=(k-selected+15)%10-5
@@ -52,7 +54,7 @@ function menu(){
  document.body.dataset.phase='menu';delete document.body.dataset.game;world('room');booth.music(10)
  const quiet=localStorage.quiet==='1'
  const link=data?toolKey('close','close',couch?'Leave table':'Close '+code,true):shelfOnline()?'<a class="key wide joinBtn" href="join.html" title="Join a room" aria-label="Join a room">'+pict('join')+'<span>Join room</span></a>':''
- main.innerHTML=`<div class="skybox">${skyline()}</div>
+ main.innerHTML=`<div class="skybox">${skyline()}<div class="spotBeams"></div></div>
  <nav class="shelfNav"><div class="navCluster">${toolKey('library','grid','All games',true)}${toolKey('locker','locker','Trophies')}</div>${shelfLogo()}<div class="navCluster">${link}${toolKey('sound',quiet?'mute':'sound',quiet?'Unmute':'Mute')}${toolKey('mix','mix','Sound booth')}${toolKey('full','full','Fullscreen')}</div></nav>
  <div class="collection">
  <div class="display"><div class="plinth"></div><div class="glitter" aria-hidden="true">${paintN(8,n=>'<span style="--i:'+n+'">✦</span>')}</div>${liveGames.map(makeGameBox).join('')}
@@ -62,7 +64,7 @@ function menu(){
  </div>`
  showcase(selected)
  let start=null,ignoreUntil=0
- const display=$('.display')
+ const display=$('.display');liveShelf(display)
  display.onpointerdown=e=>{if(e.isPrimary&&e.button===0)start=[e.clientX,e.clientY]}
  display.onpointercancel=()=>start=null
  display.onpointerup=e=>{
@@ -80,7 +82,7 @@ function allGames(){
  d.innerHTML='<div class="pickTop"><h2>All games</h2>'+snackBar()+'<button aria-label="Close" class="pickerClose">'+pict('close')+'</button></div><div class="pickGrid">'+liveGames.map((g,i)=>'<button data-id="'+i+'" aria-pressed="'+(selected===i)+'" style="--pick:'+games[g][2]+'"><div>'+art(g)+(cabinet.unlocked.includes(g)?'<em title="Figure collected">★</em>':'')+'</div><span>'+games[g][0]+'</span><small>'+jacketInk[i][3]+'</small></button>').join('')+'</div>'
  document.body.append(d)
  d.querySelector('.pickerClose').onclick=()=>d.close()
- d.onclick=e=>{const toy=e.target.closest('[data-toy]');if(toy){d.close();act(toy.dataset.toy);return}const b=e.target.closest('[data-id]');if(!b)return;d.close();pop();showcase(+b.dataset.id)}
+ d.onclick=e=>{const toy=e.target.closest('[data-toy]');if(toy){d.close();act(toy.dataset.toy);return}const b=e.target.closest('[data-id]');if(!b)return;d.close();booth.effect('slide');showcase(+b.dataset.id)}
  d.onkeydown=e=>{
   const b=e.target.closest('[data-id]')
   if(!b)return

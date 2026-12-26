@@ -67,9 +67,9 @@ function skyline(){
 }
 function shelfLogo(){
  const type=paintN(7,i=>'<text x="'+(44+i*42)+'" y="'+(81+Math.round((Math.abs(3-i)**2)*.94))+'" transform="rotate('+[-7,-3,3,-3,3,0,8][i]+' '+(44+i*42)+' 69)" fill="'+(i<3?'#fff5db':'#ffde52')+'">'+'BOXJACK'[i]+'</text>')
- return '<svg class="shelfLogo" viewBox="-18 0 465 160" role="img" aria-label="Boxjack After Hours">'+twinkle(12,57,1.55,'#ffda50',-8)+twinkle(409,30,1.15,'#fc7996')+twinkle(398,79,1.7,'#ffe776',9)+
+ return '<svg class="shelfLogo" viewBox="-18 0 465 160" role="img" aria-label="BOXJACK The Knock Off Edition">'+twinkle(12,57,1.55,'#ffda50',-8)+twinkle(409,30,1.15,'#fc7996')+twinkle(398,79,1.7,'#ffe776',9)+
  '<g transform="translate(6 4) rotate(-4 202 72) scale(1.24 1)" text-anchor="middle" font-family="Lilita" font-size="75" stroke-linejoin="round" paint-order="stroke fill"><g transform="translate(0 10)" stroke="#100d29" stroke-width="14">'+type+'</g><g stroke="#120f31" stroke-width="12">'+type+'</g><g>'+type+'</g></g>'+
- '<g transform="translate(109 108) rotate(-5) skewX(-14)">'+pen('M-13 -12L232 -12 218 4 232 23H-18L-6 7Z','#f4457b','#130d2b',5)+'<text x="107" y="14" font-family="Lilita" font-size="25" letter-spacing="3" fill="#fff4d2" text-anchor="middle">AFTER HOURS</text></g></svg>'
+ '<g transform="translate(68 112) rotate(-5) skewX(-14)">'+pen('M-27 -15L325 -15 311 4 325 25H-32L-20 7Z','#f4457b','#130d2b',5)+'<text x="147" y="14" font-family="Lilita" font-size="24" letter-spacing="1.05" fill="#fff4d2" text-anchor="middle">THE KNOCK OFF EDITION</text></g></svg>'
 }
 function jacketScene(i){
  const [dark,light,pop]=jacketInk[i],ink='#201639'

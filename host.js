@@ -1,6 +1,5 @@
 let code=params.get('room'),data,busy=false,last,auto
-const sound=new Audio('pop.mp3')
-function pop(rate=1){if(localStorage.quiet==='1')return;sound.playbackRate=rate;sound.currentTime=0;sound.play().catch(()=>{})}
+function pop(rate=1){booth.effect('pop',rate)}
 function screen(r){
  data=r
  if(!r){location.replace('index.html');return}
@@ -13,7 +12,7 @@ function screen(r){
  main.classList.toggle('steady',last===s.rev)
  theme(g);clearTimeout(auto);timer(s.end)
  if(last!==s.rev){
-  if(last)pop(p==='results'?1.4:1)
+  if(last&&!['board','winner','reveal','vote','results','menu','intro'].includes(p))pop()
   if(['results','winner'].includes(p)&&!s.skipped)confetti()
   last=s.rev
   window.scrollTo(0,0)
@@ -67,8 +66,8 @@ function screen(r){
   let top=ranking(r).filter(id=>s.scores?.[id]===s.scores?.[ranking(r)[0]]||(s.scores?.[ranking(r)[0]]||0)===0)
   body='<h1>'+(top.length>1?'It’s a tie!':'Champion!')+'</h1>'+panel(top.map(name).join(' ')+'<h2>'+(s.scores?.[top[0]]||0)+' points</h2>');next=''
  }
- main.innerHTML=`<nav><strong>${title} · ${code}</strong><div>${btn('mix','Mix')}${btn('full','⛶')} ${btn('menu','Games')}</div></nav><div class="stage"><small>${s.round?roundText(s):'LOBBY'}</small>${p==='intro'?'':timerView(s)}${body}<footer>${next?btn('next',next,disabled):''}${p==='board'&&!finale(s)?btn('finish','Finish game'):''}${p==='winner'?btn('lobby','Play again')+btn('menu','Change game'):''}</footer></div>`
- stageLife(r,fresh);polishStage(r,fresh)
+ main.innerHTML=`<nav><strong>${title}${couch?'':' · '+code}</strong><div>${btn('mix','Mix')}${toolKey('full','full','Fullscreen')} ${btn('menu','Games')}</div></nav><div class="stage"><small>${s.round?roundText(s):'LOBBY'}</small>${p==='intro'?'':timerView(s)}${body}<footer>${next?btn('next',next,disabled):''}${p==='board'&&!finale(s)?btn('finish','Finish game'):''}${p==='winner'?btn('lobby','Play again')+btn('menu','Change game'):''}</footer></div>`
+ stageLife(r,fresh);polishStage(r,fresh);dressStage(r,fresh);fitStage()
  if(s.end)auto=setTimeout(()=>act('next'),Math.max(50,s.end-clock()+120))
 }
 async function act(cmd){
@@ -80,7 +79,7 @@ async function act(cmd){
  if(localAction(cmd)||encoreAction(cmd))return
  if(cmd==='tour'&&!busy){busy=true;await unbox(liveGames[selected]);busy=false;tour(liveGames[selected]);return}
  if(busy&&cmd!=='next')return
- if(cmd==='next'&&data?.state.phase==='rules')pop()
+ if(cmd==='next'&&data?.state.phase==='intro'&&clock()<data.state.end)booth.silence()
  if(cmd==='full'){
   try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{warn('Use your browser’s fullscreen control.')}
   return
@@ -91,7 +90,7 @@ async function act(cmd){
   return
  }
  if(cmd.startsWith('select')||['prev','after','random'].includes(cmd)){
-  pop();showcase(cmd==='random'?selected+1+Math.floor(Math.random()*9):cmd==='prev'?selected-1:cmd==='after'?selected+1:Number(cmd.slice(6)));return
+  booth.effect('slide');showcase(cmd==='random'?selected+1+Math.floor(Math.random()*9):cmd==='prev'?selected-1:cmd==='after'?selected+1:Number(cmd.slice(6)));return
  }
  if(cmd.startsWith('preview-')){pop();spotlight(cmd.slice(8));return}
  if(cmd==='sound'){localStorage.quiet=localStorage.quiet==='1'?'0':'1';booth.mix();pop();menu();return}
