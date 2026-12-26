@@ -1,86 +1,116 @@
-# BOXJACK The Knock Off Edition
+# BOXJACK: The Knock Off Edition — 2.1
 
-## Publish the web game on GitHub Pages
+A completely reworked browser party-game collection for three to eight players.
+The TV host and mobile controllers run in the browser. No Unity project, Node server,
+or compilation is required. Original illustrated covers and characters, real WebGL
+3D box geometry, restored per-game illustrated stages, narrated visual tutorials, and offline/local rehearsal modes are included.
 
-This repository is the browser edition. No build step or package installation is required.
+## Install on GitHub Pages
 
-1. Create a GitHub repository named `boxjack` (or your preferred name).
-2. Extract this archive and upload **all of its contents** to the repository root, including `index.html`, `audio/`, and the hidden configuration files. Do not upload the ZIP itself.
-3. Commit the files to `main`. In repository **Settings → Pages**, select **Deploy from a branch**, then **main** and **/ (root)**. Save.
-4. Open the Pages URL shown in Settings. It will be similar to `https://YOUR-USERNAME.github.io/boxjack/`.
-5. If online rooms fail, follow the Firebase setup below and add your GitHub Pages hostname (for example `YOUR-USERNAME.github.io`) to Firebase Authentication's authorized domains.
+1. Keep a copy of your existing repository (or download its ZIP) before replacing files.
+2. Extract this ZIP. Upload **the contents of the ZIP**, not the ZIP file itself, to the
+   root of your BOXJACK GitHub repository. Retain all the directories, including
+   `audio/`, `fonts/`, `vendor/` and `tests/`. Use GitHub Desktop if the web uploader
+   rejects a large batch. Commit the changes.
+3. In repository **Settings → Pages**, use **Deploy from a branch**, choose your normal
+   publishing branch (usually `main`) and `/(root)`. If you were already using that
+   configuration, keep it. The exact location depends on your existing repository.
+4. Once Pages has published, reload the site's URL. The main screen is `index.html`.
+   `join.html` is the phone controller, with a room-code input. The host automatically
+   generates a QR code that points to the controller at the same Pages site.
+5. Test the collection first with Rehearsal or Pass & play. Those modes do not require
+   Firebase. For local testing of the extracted folder, use `python -m http.server 8000`
+   and open `http://localhost:8000` (or another local HTTP server).
 
-Alternatively, from this extracted folder with Git installed, create an empty repository on GitHub, then run:
+## Connect your existing Firebase project
 
-```sh
-git init
-git add .
-git commit -m "Initial BOXJACK release"
-git branch -M main
-git remote add origin https://github.com/YOUR-USERNAME/boxjack.git
-git push -u origin main
-```
+The public web SDK configuration is already configured for **boxjack-746ac**.
+Do not create a new Firebase project or delete your Realtime Database.
 
-Keep the existing Firebase browser configuration in `firebase.js`; it is intentionally public client configuration, not a service-account credential. Never commit service-account keys or admin credentials. Realtime Database access is governed by the deployed rules. The web version is intended for trusted friend groups, not unrestricted public multiplayer.
+1. In Firebase console, select **boxjack-746ac**.
+2. Open **Authentication → Sign-in method** and enable **Anonymous** sign-in.
+   If account creation is disabled in your Authentication settings, enable it. This
+   resolves the previously reported `auth/admin-restricted-operation` error.
+3. Open **Realtime Database → Rules** (not Firestore).
+4. Back up your currently published database rules, particularly if you have added other apps.
+   Open `database.rules.json` from this ZIP. It contains the previous BOXJACK `rooms`
+   rule set and a separate new `roomsV2` rule set. If your actual rules contain any
+   additional paths, merge the new `roomsV2` section into your currently published rules
+   instead of deleting unrelated rules. Publish the merged rules.
+   `legacy-rules.json` is the previous package's rules, supplied only as a reference.
+5. If authentication fails on the hosted domain, check Firebase Authentication's authorized
+   domains and add your GitHub Pages **hostname**, without the repository path, if needed.
+6. Open the GitHub Pages game, select a game, and choose **Host online**.
+7. Open the join link or scan the QR code on three different phones. Give each a unique
+   nickname (letters, numbers and underscores). Start the match on the host screen.
+   For one-computer testing, use separate browser profiles or private sessions; Firebase
+   anonymous identity is shared between tabs in the same profile.
+8. Confirm that the host sees participants, the controllers receive their individual
+   prompts, submissions lock in, Resolve advances, and all devices receive results.
 
-To test locally, run `python -m http.server 8000` and visit `http://localhost:8000/`. Pass & play runs without Firebase; online rooms require Firebase access.
+New rooms live in `roomsV2/<code>`. The rules restrict host state updates to the host and
+limit players to their own submissions and private task. The host is trusted to operate
+the party game. No administrative credentials or service-account key are included.
+Host closes the room when returning to the collection. Abandoned rooms are not
+automatically garbage-collected; for a public commercial launch, implement expiry,
+cleanup and broader abuse controls. The game still needs a live multi-device Firebase
+playtest in your own project. The SDK is loaded from Google's CDN for online modes.
 
-A separate Unity source repository is available for the local desktop edition.
+## Ten new games
 
-Extract the ZIP and serve the contents from GitHub Pages or another web server. For offline play with sound, open the separate standalone HTML file. Keep audio/ beside index.html and preserve the filenames and folder structure. This edition uses the same Firebase configuration and rules as the ten-game build. If those rules are already live, skip step 2. Use the hosted site for multiplayer.
+* **The Alibi** — investigators choose which clues to uncover. Two suspects reconstruct
+  partial timelines. Detectives cite contradictions. Suspect roles rotate across three cases.
+* **Defend That!** — assigned opposing sides, evidence selection, spoken or written opening
+  arguments, counters and tactical verdicts. Judge Biscuit presides.
+* **Secret Sponsor** — hidden paid objectives, group discussion, collective decisions and
+  specific sponsorship accusations.
+* **Questionable Expert** — real quiz questions, specialties, confidence wagers,
+  consumable answer elimination/penalty protection, practical memory exams, and graduation.
+* **Drawn Together** — one evolving canvas, private creative targets and limited strokes,
+  followed by a gallery identification challenge.
+* **Who Said That?** — private preference profiles, predictions about friends with wagers,
+  revealed answers and a recall finale.
+* **Pitch Please** — exchange three problems, select three product components, set a price,
+  name the invention, present to the room, allocate investment chips, and adapt to markets.
+  The prototype is illustrated from the selected components; company economics determine victory.
+* **The Fine Print** — inspection tokens, hidden disadvantage clauses, purchases/resales,
+  portfolio consequences and a final sealed mystery auction.
+* **The Missing Scene** — asymmetric clues, recovering missing film fragments, the editor's
+  sequence, live performances, sound operator and animated captioned storyboard premiere.
+  It does not record live spoken dialogue.
+* **The Worst Timeline** — four historical eras, secret stat targets, energy, interventions
+  and restoring saved branches by blending their civilization statistics.
 
-## Stage art
+## Presentation and audio
 
-Each game has its own animated set. Choose a box and select Tour to see the set before starting a match. Skip intro opens the rules and cast. Use the reduced motion setting on your device for still backgrounds. The same scenery adapts to portrait screens. Keep sets.js, show.js, show.css and knock.css beside world.js when publishing.
+The 3D boxes can be rotated and opened. There is a CSS fallback when WebGL isn't available.
+The individual covers, box spines, stage decorations and ten cartoon puppets are drawn from
+local geometric artwork rather than generated image backgrounds. Voice and music assets
+from the earlier BOXJACK package are retained; compatible intro, result and reaction cues
+are selected with music ducking. Version 2.1 adds 30 recorded tutorial narration clips (a separate, consistent instructional narrator), illustrated three-step guides for every game, and restored animated scenic backgrounds, including private turns. The guides can be opened from the collection or skipped before a match. Existing character voice cues are retained. Studio-quality lip sync is not claimed. Sound volume and fullscreen are available from Settings.
 
-## What to try
+Host timer is a visual guide. The host may resolve early or wait for players; a missing
+response is handled by the appropriate game's fallback rather than stalling the room.
+The games' mechanics, scoring and content are original to BOXJACK and subject to tuning
+during real playtests.
 
-Choose Pass & play to share one device between 3 and 8 people. Enter nicknames or use the defaults. Tap I’m ready only when you have the screen to yourself. Writing and voting are untimed in this mode. The handoff covers the last player’s work. It does not hide the data from someone inspecting the browser. A reload ends the table. The self-contained offline HTML includes this mode and the studio tour.
+## Development / tests
 
-Choose Host online on GitHub Pages to create a QR room. Each player joins from a separate phone. If hosting fails, the shelf still offers Pass & play. Continue through the score screen to see the final winners. Use Suggest a game to highlight an unplayed title on the shelf. Game night standings track wins and total points in the same room and host tab. A tie gives all champions a win.
+* `catalog.js` — game metadata and rules
+* `content.js` — question, case, event, puzzle and component data
+* `engine.js` — ten distinct host-authoritative game reducers, action normalization
+* `app.js` / `style.css` — host, phone controllers, menus, stage rendering and local play
+* `packaging.js`, `boxes.js`, `cast.js` — artwork and 3D box rendering
+* `network.js`, `database.rules.json` — Firebase synchronization and permission rules
 
-Open Tour to hear the host for the selected studio. Use the sliders icon to adjust music, voices, crowd, effects and captions, or audition specific lines. Choose Dialogue to emphasize speech, Balanced for everyday play or Party for a louder crowd. Music fades between sets and gets quieter during speech. The Verdict shortcut plays Judge Biscuit’s combined take. Music and voices start after a click or keypress. The host plays the sound. In normal play, a line finishes before the next phase speaks. Fast changes can skip obsolete cues. Manual auditions can replace the active clip.
+`world-stage.js` restores the illustrated scenery; `tutorial.js` contains the visual and captioned guides.
 
-The ten hosts and announcer have 54 timed cues each, plus a bonus opening monologue in the Sound booth. Speech, nine audience reactions, effects and eleven music loops are AI-generated. Keep cuts.js and lines.js together with the audio folder. The host loads voice recordings by character. New prompts are in encore.js. All drawings use purple for the first pass and pink for the second. Clear and Undo both support Redo. Use Spotlight during reveals to show individual entries.
+Version 2.1 uses exactly the same `roomsV2` database paths, Firebase configuration, and rules as 2.0; if multiplayer was working in 2.0, no Firebase changes are needed.
 
-Swipe, use the arrow keys or tap a dot on the shelf. Open All games with G and choose a title directly, or press 1–9 or 0 for game ten. The stars in this view mark collected figures. R picks a different game at random. Click the selected box or press F to flip it. T starts a studio tour. Enter activates the focused button or starts the selected game when the page has focus. Standard gamepad controls on the shelf are left/right, X to flip, Y to tour and A to play. Browser support varies. Reduced motion skips the unboxing. Try the record and the popcorn beside All games.
+Run `node tests/engine.test.cjs` to simulate full matches in every game with 3, 4 and 8
+players, including missing responses and Firebase-style removal of empty arrays/maps.
+Third-party library and font licenses are included alongside the assets.
 
-Finish scored rounds to unlock figures and cosmetics. Open Trophies on the shelf or Trophy shelf in the phone lobby. Unlocks and appearance choices are local to that browser. Clearing site storage resets them. The shared screen uses its own appearance settings.
-
-## Firebase and GitHub Pages
-
-1. In Firebase project boxjack-746ac enable Anonymous sign-in and allow new user creation. If you see auth/admin-restricted-operation, check both settings.
-2. For a new setup or an older three-game build, in Realtime Database → Rules publish the full updated database.rules.json. The old rules reject submissions in the seven new games. Use this only on the dedicated BOXJACK database.
-3. Upload the entire extracted folder contents to the root of your GitHub Pages branch, replacing old game files. Hard refresh on all devices. Start a new room.
-4. Tap the dots, click a box, swipe or use the arrow keys. How to play shows scoring and sample prompts. Host online opens a room. Every online player needs a separate phone. Return to Games between matches to keep the same room.
-
-In the relay games, purple ink or the opening line passes to another phone for a second timed turn. Players with only one eligible collaboration rate it 1–3 stars. Others choose one favorite. In Secret Sponsor write a sentence with the exact word and three other words of at least three letters. In The Fine Print, the host reveals the hidden terms after all signing decisions. In Questionable Expert, copying the real definition exactly removes that bluff.
-
-The host controls scoring, prompts and timing. Intended for friends who trust the host. Drawing drafts live in the current browser tab. Close rooms after use. See the security notes below.
-
-## Host controls
-
-- Tap a setting in the lobby to cycle it. Choose 3, 5, 7 rounds or Endless. Finish early on a scoreboard, or let a fixed-length match end with See winner.
-- Quick gives 40 seconds to write and 12 per ballot. Classic gives 60 and 20. Relaxed gives 100 and 35.
-- Optional 2× finale doubles all points in the last scheduled round. Endless has no finale.
-- Auto reveal advances after everyone eligible submits or votes. Reveal cards still wait for the host so you can read them aloud. Keep it off for manual pacing.
-- Each player chooses one of eight characters. A phone’s score recap is personal. The lobby sketchpad stays local.
-- A host can copy the join link or show the QR. Surprise me chooses from all ten games. No sample players or offline multiplayer are included.
-- Lilita One and Fredoka are bundled under their included SIL Open Font Licenses.
-
-## Party controls
-
-- Start with three connected phones (the lobby counts online players). The host starts voting after revealing the answers. Press Continue when all required players are done, or let time expire. On Classic, writing lasts 60 seconds. Voting lasts 20 seconds per ballot, including each separate Who Said That? answer. Results last 10 seconds. No points for missing guesses. A missing suspect skips the Alibi round. The lobby sketchpad stays on the phone. This section covers online rooms.
-- Choose Next round to retain scores within a match. Finish game reveals the winner. Games returns everyone to the collection and clears the match scores. Pick another title to keep the same room. Use Games → Close room to delete the room and its entries.
-- Keep the host page open. Reload the same URL and browser to resume. Deadlines use Firebase server time. If the host sleeps, the next transition waits for its return. A phone can rescan in the same browser to recover a submitted entry. Unsubmitted answers recover on refresh in the same tab during the same timed phase. An offline player keeps a seat and can rejoin. Phones offline at round start sit out that round. If someone permanently leaves a full room, create a fresh one.
-- If a room was abandoned, remove its node under rooms in the Firebase console. There is no background cleanup.
-
-## Real device checklist
-
-Start Who Said That? with three phones. Try a duplicate nickname, refresh one joined phone and toggle its Wi-Fi off and on. Verify the lobby recovers. Write three answers, reveal, guess each author, check the points, then start another round. Refresh the host mid-round. Finish and switch to The Alibi and Pitch Please without rejoining. Check a fourth phone cannot join mid-round. Try eight seats and confirm a ninth is denied.
-
-## Code map and trust model
-
-marquee.js draws the logo, shelf backdrop and ten box covers. covers.js and shelf.css control the menu. firebase.js owns authentication, server clock, connections and database writes. gameManager.js advances a room in a host transaction. games.js holds eligibility, scores and catalog. prompts.js holds content. common.js, studio.js, host.js and player.js render the two interfaces. qr.js is Kazuhiko Arase’s QR Code Generator (see QR-LICENSE.txt). pop.mp3 is an original sound effect.
-
-The room code is a casual invitation. Permissions separate public match state from private submissions and restrict each player to their own actions. The host is trusted and can inspect all data. Anonymous identities cannot prove that someone is using a physical phone or prevent multiple browser profiles. Keep this to trusted groups. Before public release move authoritative decisions to trusted infrastructure, add abuse controls, retention and monitoring. The separate Unity package supports local play.
+This is a playable redesign, not a certified commercial release. The content pool and
+audio library can be expanded, visual animation can be refined, and the real network
+must be tested before selling or running large public sessions.

@@ -1,0 +1,52 @@
+{
+  "alibi": [
+    "Two players are suspects. Investigators choose a lead to uncover evidence.",
+    "Suspects receive different pieces of the same case. Privately reconstruct your timeline.",
+    "Compare statements to the evidence. Cite a contradiction. Correct deductions and convincing alibis score."
+  ],
+  "defend": [
+    "The court assigns you a side. Create an exhibit and choose your argument tactic.",
+    "Present your case aloud, or use your written brief. Listen to the other side.",
+    "Choose a counter tactic. Win your objection, and then the ruling, for points."
+  ],
+  "sponsor": [
+    "Read your private sponsorship objectives. Only you know what you want the group to choose.",
+    "Discuss the topic. Steer the group toward your sponsors' options without giving yourself away.",
+    "Accuse a rival of taking a specific sponsorship. Successful deals and correct guesses pay; wrong accusations cost you."
+  ],
+  "expert": [
+    "Choose your specialty. Correct answers in your subject earn bonus points.",
+    "Answer real trivia, wager confidence, and use research credits to eliminate wrong options.",
+    "Practical exams test what you've learned. Correct answers and careful wagers earn points."
+  ],
+  "draw": [
+    "Everyone gets a secret object to add to the same picture.",
+    "Take turns drawing on one shared canvas. Your strokes are limited, and each earlier artist's marks stay.",
+    "Guess the other artists' secret objects. Recognizable contributions score for both artist and guesser."
+  ],
+  "who": [
+    "Privately answer four questions about yourself. Be honest, or your friends won't stand a chance.",
+    "Predict a friend's actual choice. Wager confidence for a bigger reward if you're right.",
+    "Remember the answers revealed in the game. Recall them during the final lightning round."
+  ],
+  "pitch": [
+    "Write three problems. Your problems go to another inventor, and you receive someone else's.",
+    "Pick a problem, assemble components, name your product, set a price, and pitch it to the room.",
+    "Invest chips in rival companies and react to market events. Profit and investment returns decide the winner."
+  ],
+  "print": [
+    "Start with five thousand dollars and two inspection tokens. Reveal hidden clauses before signing.",
+    "Buy, sell, or hold contracts. Events change payouts, so keep an eye on your portfolio.",
+    "Bid for a mystery asset in the final auction. Finish with the most money to win."
+  ],
+  "scene": [
+    "Everyone receives different pieces of a movie, mixed with decoys. Discuss which fragments belong.",
+    "The editor arranges the scenes. Perform your assigned role, and choose sound cues.",
+    "Watch your reconstructed film. Correct fragments, good order, and completed roles earn points."
+  ],
+  "time": [
+    "Each traveler receives a private goal for the same civilization. Keep your goal secret.",
+    "Spend chronal energy to intervene or rest. Every era changes the world for everyone.",
+    "Revisit earlier branches or repair the civilization. Your secret goal determines your score when history locks."
+  ]
+}
